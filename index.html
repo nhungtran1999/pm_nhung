@@ -836,7 +836,7 @@
 
       return `
         <div draggable="true" ondragstart="onDragStartTask(event, '${task.id}', '${featureId || ''}')" ondragend="onDragEnd(event)"
-          class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-2.5 space-y-1.5 transition hover:border-[var(--primary)]/50 cursor-grab active:cursor-grabbing">
+          class="rounded-lg border border-[var(--border)] bg-[var(--sidebar)] p-2.5 space-y-1.5 transition hover:border-[var(--primary)] cursor-grab active:cursor-grabbing">
           <!-- Task Header Row: Tên + Expand/Collapse + Actions -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-1.5 min-w-0 flex-1">
@@ -857,7 +857,7 @@
                   </span>
                   <select onchange="setTaskStatus('${task.id}', '${featureId || ''}', this.value)" title="Đổi nhanh trạng thái task"
                     class="px-2 py-0.5 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-                    style="color: var(${statusMeta.colorVar}); background: color-mix(in srgb, var(${statusMeta.colorVar}) 8%, var(--card)); border-color: color-mix(in srgb, var(${statusMeta.colorVar}) 30%, var(--border));">
+                    style="color: var(${statusMeta.colorVar}); background: color-mix(in srgb, var(${statusMeta.colorVar}) 10%, var(--card)); border-color: color-mix(in srgb, var(${statusMeta.colorVar}) 35%, var(--border));">
                     ${getTaskStatuses().map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
                   </select>
                 </div>
@@ -876,9 +876,9 @@
 
           <!-- Expanded Task Info: Note + Subtasks Collapse Button -->
           ${isExpanded ? `
-            <div class="pl-5 pt-1.5 space-y-2 border-t border-[var(--border)]/60">
+            <div class="pl-5 pt-2 space-y-2 border-t border-[var(--border)]">
               <!-- Note của task -->
-              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-md p-2 border border-[var(--border)]/60">
+              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-md p-2.5 border border-[var(--border)]">
                 <div class="font-semibold text-[var(--foreground)] mb-1">${esc(t('noteLabel'))}</div>
                 <div class="whitespace-pre-wrap break-words leading-relaxed">${task.note ? formatNoteHtml(task.note) : `<span class="italic">${esc(t('noNote'))}</span>`}</div>
               </div>
@@ -893,7 +893,8 @@
                   </button>
                 ` : `<span class="text-xs text-[var(--muted-foreground)]">${esc(t('noSubtasks'))}</span>`}
 
-                <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)]/12 text-[var(--primary)] border border-[var(--primary)]/40 hover:bg-[var(--primary)]/20 transition">
+                <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-2.5 py-1 text-xs font-semibold rounded-md border transition hover:opacity-90"
+                  style="background: color-mix(in srgb, var(--primary) 14%, var(--card)); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); color: var(--primary);">
                   ${esc(t('addSubtask'))}
                 </button>
               </div>

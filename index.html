@@ -1966,8 +1966,12 @@
 
     document.getElementById('btnExpandAll').addEventListener('click', () => {
       const proj = getActiveProject();
+      state.collapsedColumns = {};
+      state.expandedFeatures = state.expandedFeatures || {};
+      state.expandedTasks = state.expandedTasks || {};
+      state.expandedSubtasks = state.expandedSubtasks || {};
       if (proj.type === 'work') {
-        proj.features.forEach(f => {
+        (proj.features || []).forEach(f => {
           state.expandedFeatures[f.id] = true;
           (f.tasks || []).forEach(t => {
             state.expandedTasks[t.id] = true;

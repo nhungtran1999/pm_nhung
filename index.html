@@ -918,7 +918,7 @@
           ` : `
             <!-- Collapsed preview: still show Note snippet & Subtask collapse pill if any -->
             <div class="pl-6 flex flex-wrap items-center justify-between gap-2">
-              ${task.note ? `<p class="text-xs text-[var(--muted-foreground)] line-clamp-2 flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
+              ${task.note ? `<p class="text-xs text-[var(--muted-foreground)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
               ${subs.length > 0 ? `
                 <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-md border shrink-0 transition hover:opacity-90"
                   style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
@@ -1025,7 +1025,7 @@
             <div class="p-2.5 space-y-2 bg-[var(--card)]">
               <!-- Cancellation Reason Banner (always visible if cancelled) -->
               ${hasCancelBanner ? `
-                <div class="text-xs rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--error)]/30 text-[var(--error)]">
+                <div class="text-xs rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--error)]/30 text-[var(--error)] whitespace-pre-wrap break-words">
                   <span class="font-semibold">${esc(t('cancelReasonLabel'))}</span> ${esc(feat.cancelReason)}
                 </div>
               ` : ''}
@@ -1033,7 +1033,7 @@
               <!-- Expanded Feature Body: Description & Nested Tasks -->
               ${isExpanded ? `
                 <div class="space-y-2">
-                  ${feat.description ? `<p class="text-xs text-[var(--muted-foreground)]">${esc(feat.description)}</p>` : ''}
+                  ${feat.description ? `<div class="text-xs text-[var(--muted-foreground)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(feat.description)}</div>` : ''}
 
                   <!-- Tasks inside Feature -->
                   <div class="space-y-1.5">
@@ -1480,7 +1480,7 @@
                       </td>
                       <td class="px-3.5 py-2.5 align-top">${statusControl}</td>
                       <td class="px-3.5 py-2.5 align-top text-[var(--muted-foreground)] max-w-xs">
-                        ${it.note ? `<div class="line-clamp-2 whitespace-pre-wrap break-words">${formatNoteHtml(it.note)}</div>` : '<span class="italic">—</span>'}
+                        ${it.note ? `<div class="whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(it.note)}</div>` : '<span class="italic">—</span>'}
                       </td>
                       <td class="px-3.5 py-2.5 align-top text-right whitespace-nowrap">
                         <button type="button" onclick="${editAction}" title="Chỉnh sửa" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">

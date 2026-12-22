@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Dự Án — Work & Internal</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html[data-theme="light"] {
+      --background: #f4f6f9;
+      --content: #eef2f6;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #e2e8f0;
+      --card-border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #dbeafe;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      color-scheme: light;
+    }
+    html[data-theme="dark"] {
+      --background: #0b0f17;
+      --content: #131a26;
+      --card: #161f2e;
+      --sidebar: #101722;
+      --border: #263245;
+      --card-border: #2f3e56;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --accent: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      color-scheme: dark;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    .drag-over {
+      outline: 2px dashed var(--primary);
+      outline-offset: -2px;
+      background: color-mix(in srgb, var(--primary) 8%, var(--card)) !important;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Project Selector -->
+      <div class="flex flex-wrap items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            PM
+          </div>
+          <h1 class="text-base font-semibold tracking-tight whitespace-nowrap">Quản Lý Dự Án</h1>
+        </div>
+
+        <div class="h-5 w-px bg-[var(--border)] hidden sm:block"></div>
+
+        <!-- Project Dropdown + Type Badge -->
+        <div class="flex items-center gap-2 min-w-0">
+          <select id="projectSelect" class="bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] text-sm rounded-lg px-3 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-[var(--primary)] max-w-[220px] truncate">
+          </select>
+          <span id="projectTypeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"></span>
+          <button id="btnNewProject" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap">
+            + Dự án mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Controls: Google Sheet, Theme Toggle, View Switcher & Primary Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnGoogleSheet" type="button" title="Kết nối & Đồng bộ Google Sheet" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--success)]/40 bg-[var(--success)]/10 hover:bg-[var(--success)]/20 text-[var(--success)] transition flex items-center gap-1.5 whitespace-nowrap">
+          📊 Google Sheet
+        </button>
+
+        <button id="btnThemeToggle" type="button" title="Chuyển giao diện Sáng / Tối" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--card)] text-[var(--foreground)] transition flex items-center gap-1.5 whitespace-nowrap">
+          ☀️ Light
+        </button>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex rounded-lg bg-[var(--content)] p-1 border border-[var(--border)]" role="tablist">
+          <button id="viewBoardBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/></svg>
+            Board
+          </button>
+          <button id="viewTimelineBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="8" height="4" rx="1" fill="currentColor" opacity="0.3"/><rect x="10" y="10" width="9" height="4" rx="1" fill="currentColor" opacity="0.3"/></svg>
+            Timeline
+          </button>
+        </div>
+
+        <button id="btnNewFeature" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)]/50 bg-[var(--primary)]/12 hover:bg-[var(--primary)]/20 text-[var(--primary)] shadow-xs transition whitespace-nowrap">
+          + Tạo Feature
+        </button>
+        <button id="btnNewTask" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] shadow-sm hover:opacity-90 transition whitespace-nowrap">
+          + Tạo Task
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-toolbar: Search, Stats & Quick Controls -->
+  <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-4 sm:px-6 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div id="projectStats" class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]"></div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Tìm kiếm feature, task, ghi chú..." class="bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs rounded-lg pl-8 pr-3 py-1.5 w-56 sm:w-64 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <button id="btnExpandAll" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Mở rộng tất cả
+        </button>
+        <button id="btnCollapseAll" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Thu gọn tất cả
+        </button>
+        <button id="btnResetData" type="button" title="Khôi phục dữ liệu mẫu" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition">
+          Reset mẫu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Content -->
+  <main id="mainContainer" class="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 overflow-x-hidden">
+  </main>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalContent" class="bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & SAMPLE DATA
+    // =========================================================================
+    const STORAGE_KEY = 'pm_work_internal_v1';
+
+    const FEATURE_STATUSES = [
+      { id: 'waiting_test', label: 'Feature đang chờ test', short: 'Đang chờ test', colorVar: '--warning' },
+      { id: 'test_done', label: 'Feature test done (chưa release)', short: 'Test done • Chưa release', colorVar: '--success' },
+      { id: 'cancelled', label: 'Feature bị cancelled', short: 'Cancelled', colorVar: '--error' }
+    ];
+
+    const TASK_STATUSES = [
+      { id: 'todo', label: 'Cần làm', colorVar: '--muted-foreground' },
+      { id: 'in_progress', label: 'Đang thực hiện', colorVar: '--primary' },
+      { id: 'done', label: 'Hoàn thành', colorVar: '--success' }
+    ];
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getDefaultData() {
+      return {
+        activeProjectId: 'proj_work_1',
+        viewMode: 'board', // 'board' | 'timeline'
+        searchQuery: '',
+        expandedFeatures: { feat_1: true, feat_2: true, feat_3: false },
+        expandedTasks: { task_1: true, task_4: true, int_task_1: true },
+        expandedSubtasks: { task_1: true, int_task_1: true },
+        projects: [
+          {
+            id: 'proj_work_1',
+            name: 'Cổng Thanh Toán v2.4',
+            type: 'work',
+            features: [
+              {
+                id: 'feat_1',
+                name: 'Thanh toán QR Động (VietQR)',
+                status: 'test_done',
+                cancelReason: '',
+                startDate: '2026-12-15',
+                endDate: '2026-12-26',
+                description: 'Tích hợp API sinh mã QR động theo từng đơn hàng và webhook xác nhận tự động.',
+                tasks: [
+                  {
+                    id: 'task_1',
+                    title: 'Tích hợp Webhook callback ngân hàng',
+                    startDate: '2026-12-16',
+                    endDate: '2026-12-21',
+                    status: 'done',
+                    note: 'Đã kiểm tra chữ ký HMAC-SHA256 trên môi trường staging. Chờ DevOps cấu hình IP whitelist cho production.',
+                    subtasks: [
+                      { id: 'sub_1', title: 'Verify chữ ký HMAC payload', done: true },
+                      { id: 'sub_2', title: 'Xử lý retry idempotency key', done: true }
+                    ]
+                  },
+                  {
+                    id: 'task_2',
+                    title: 'UI màn hình đếm ngược hết hạn QR',
+                    startDate: '2026-12-19',
+                    endDate: '2026-12-24',
+                    status: 'done',
+                    note: 'Hiển thị timer 15 phút, tự động reload trạng thái sau mỗi 5s.',
+                    subtasks: []
+                  }
+                ]
+              },
+              {
+                id: 'feat_2',
+                name: 'Đối soát giao dịch tự động cuối ngày',
+                status: 'waiting_test',
+                cancelReason: '',
+                startDate: '2026-12-20',
+                endDate: '2026-12-30',
+                description: 'Xuất file đối soát CSV và cảnh báo sai lệch qua Slack/Email.',
+                tasks: [
+                  {
+                    id: 'task_3',
+                    title: 'Cronjob tổng hợp ledger 23:55',
+                    startDate: '2026-12-20',
+                    endDate: '2026-12-25',
+                    status: 'in_progress',
+                    note: 'Cần test case giao dịch hoàn tiền một phần (partial refund) trước khi bàn giao QA.',
+                    subtasks: [
+                      { id: 'sub_3', title: 'Query batch 10k records/lần', done: true },
+                      { id: 'sub_4', title: 'Gửi alert khi lệch > 0đ', done: false }
+                    ]
+                  },
+                  {
+                    id: 'task_4',
+                    title: 'Trang xem lịch sử đối soát Admin',
+                    startDate: '2026-12-23',
+                    endDate: '2026-12-29',
+                    status: 'todo',
+                    note: 'Bổ sung bộ lọc theo khoảng ngày và trạng thái khớp/lệch.',
+                    subtasks: [
+                      { id: 'sub_5', title: 'Bảng danh sách + phân trang', done: false },
+                      { id: 'sub_6', title: 'Nút tải file Excel đối soát', done: false }
+                    ]
+                  }
+                ]
+              },
+              {
+                id: 'feat_3',
+                name: 'Hotfix phí giao dịch nội địa',
+                status: 'cancelled',
+                cancelReason: 'Dev không qua test mà release thẳng lên production để xử lý sự cố khẩn cấp.',
+                startDate: '2026-12-14',
+                endDate: '2026-12-18',
+                description: 'Điều chỉnh công thức làm tròn phí từ 0.5% sang bậc thang.',
+                tasks: [
+                  {
+                    id: 'task_5',
+                    title: 'Cập nhật bảng cấu hình phí mới',
+                    startDate: '2026-12-14',
+                    endDate: '2026-12-16',
+                    status: 'done',
+                    note: 'Đã deploy nóng trực tiếp, QA không cần chạy regression trên ticket này.',
+                    subtasks: []
+                  }
+                ]
+              }
+            ],
+            tasks: []
+          },
+          {
+            id: 'proj_internal_1',
+            name: 'Vận hành & Hạ tầng Nội bộ Q4',
+            type: 'internal',
+            features: [],
+            tasks: [
+              {
+                id: 'int_task_1',
+                title: 'Nâng cấp Node.js 22 & dọn dẹp Docker registry',
+                startDate: '2026-12-18',
+                endDate: '2026-12-25',
+                status: 'in_progress',
+                note: 'Ưu tiên xóa các image tag cũ hơn 60 ngày để giải phóng 120GB ổ đĩa staging.',
+                subtasks: [
+                  { id: 'isub_1', title: 'Audit các service đang chạy Node 18', done: true },
+                  { id: 'isub_2', title: 'Cập nhật Dockerfile base image', done: true },
+                  { id: 'isub_3', title: 'Chạy script prune registry cuối tuần', done: false }
+                ]
+              },
+              {
+                id: 'int_task_2',
+                title: 'Chuẩn hóa tài liệu Onboarding Dev mới',
+                startDate: '2026-12-21',
+                endDate: '2026-12-28',
+                status: 'todo',
+                note: 'Bổ sung hướng dẫn cài đặt VPN, môi trường local và quy trình review PR.',
+                subtasks: [
+                  { id: 'isub_4', title: 'Viết mục Setup Docker Compose', done: false },
+                  { id: 'isub_5', title: 'Quay video demo 5 phút', done: false }
+                ]
+              },
+              {
+                id: 'int_task_3',
+                title: 'Gia hạn chứng chỉ SSL nội bộ (*.internal)',
+                startDate: '2026-12-15',
+                endDate: '2026-12-20',
+                status: 'done',
+                note: 'Đã gia hạn thành công thêm 12 tháng qua certbot DNS challenge.',
+                subtasks: []
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.projects)) return getDefaultData();
+        return parsed;
+      } catch {
+        return getDefaultData();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0] || { id: '', name: 'Chưa có dự án', type: 'work', features: [], tasks: [] };
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateShort(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function formatDateFull(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function matchesSearch(text) {
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      if (!q) return true;
+      return (text || '').toLowerCase().includes(q);
+    }
+
+    function taskMatches(task) {
+      if (!state.searchQuery.trim()) return true;
+      if (matchesSearch(task.title) || matchesSearch(task.note)) return true;
+      return (task.subtasks || []).some(s => matchesSearch(s.title));
+    }
+
+    function getFeatureStatusMeta(statusId) {
+      return FEATURE_STATUSES.find(s => s.id === statusId) || FEATURE_STATUSES[0];
+    }
+
+    function getTaskStatusMeta(statusId) {
+      return TASK_STATUSES.find(s => s.id === statusId) || TASK_STATUSES[0];
+    }
+
+    // =========================================================================
+    // RENDERING HEADER & TOOLBAR
+    // =========================================================================
+    function renderChrome() {
+      const proj = getActiveProject();
+      const select = document.getElementById('projectSelect');
+      select.innerHTML = state.projects.map(p =>
+        `<option value="${esc(p.id)}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.name)} (${p.type === 'work' ? 'Work' : 'Internal'})</option>`
+      ).join('');
+
+      const badge = document.getElementById('projectTypeBadge');
+      if (proj.type === 'work') {
+        badge.textContent = 'Type: Work';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30';
+      } else {
+        badge.textContent = 'Type: Internal';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--accent)]/20 text-[var(--foreground)] border border-[var(--border)]';
+      }
+
+      // Show/Hide Feature button based on project type
+      const btnNewFeature = document.getElementById('btnNewFeature');
+      btnNewFeature.style.display = proj.type === 'work' ? 'inline-flex' : 'none';
+
+      // View mode buttons
+      const boardBtn = document.getElementById('viewBoardBtn');
+      const timelineBtn = document.getElementById('viewTimelineBtn');
+      const activeCls = 'px-3 py-1 text-xs font-semibold rounded-md transition flex items-center gap-1.5 bg-[var(--card)] text-[var(--foreground)] shadow-xs border border-[var(--border)]';
+      const inactiveCls = 'px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      boardBtn.className = state.viewMode === 'board' ? activeCls : inactiveCls;
+      timelineBtn.className = state.viewMode === 'timeline' ? activeCls : inactiveCls;
+
+      // Stats bar
+      const statsEl = document.getElementById('projectStats');
+      if (proj.type === 'work') {
+        const totalFeat = proj.features.length;
+        const waiting = proj.features.filter(f => f.status === 'waiting_test').length;
+        const done = proj.features.filter(f => f.status === 'test_done').length;
+        const cancelled = proj.features.filter(f => f.status === 'cancelled').length;
+        const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
+        statsEl.innerHTML = `
+          <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
+          <span>•</span>
+          <span class="text-[var(--warning)] font-medium">${waiting} Chờ test</span>
+          <span>•</span>
+          <span class="text-[var(--success)] font-medium">${done} Test done</span>
+          <span>•</span>
+          <span class="text-[var(--error)] font-medium">${cancelled} Cancelled</span>
+          <span>•</span>
+          <span>${totalTasks} Tasks</span>
+        `;
+      } else {
+        const totalTasks = proj.tasks.length;
+        const doneTasks = proj.tasks.filter(t => t.status === 'done').length;
+        const totalSubs = proj.tasks.reduce((acc, t) => acc + (t.subtasks ? t.subtasks.length : 0), 0);
+        statsEl.innerHTML = `
+          <span class="font-medium text-[var(--foreground)]">Internal Mode (Không có Feature)</span>
+          <span>•</span>
+          <span>${totalTasks} Tasks (${doneTasks} hoàn thành)</span>
+          <span>•</span>
+          <span>${totalSubs} Task con</span>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TASK CARD COMPONENT (SHARED BETWEEN WORK FEATURE & INTERNAL)
+    // =========================================================================
+    function renderTaskCard(task, featureId = null) {
+      const isExpanded = !!state.expandedTasks[task.id];
+      const subs = task.subtasks || [];
+      const isSubExpanded = !!state.expandedSubtasks[task.id];
+      const doneSubs = subs.filter(s => s.done).length;
+      const statusMeta = getTaskStatusMeta(task.status);
+
+      return `
+        <div draggable="true" ondragstart="onDragStartTask(event, '${task.id}', '${featureId || ''}')" ondragend="onDragEnd(event)"
+          class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-2.5 space-y-1.5 transition hover:border-[var(--primary)]/50 cursor-grab active:cursor-grabbing">
+          <!-- Task Header Row: Tên + Expand/Collapse + Actions -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-1.5 min-w-0 flex-1">
+              <button type="button" onclick="toggleTaskExpand('${task.id}')" class="mt-0.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0" title="Mở rộng / Thu gọn">
+                ${isExpanded
+                  ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
+                  : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
+                }
+              </button>
+              <div class="min-w-0 flex-1">
+                <button type="button" onclick="toggleTaskExpand('${task.id}')" class="text-left text-sm font-medium text-[var(--foreground)] leading-snug break-words hover:text-[var(--primary)] transition w-full">
+                  ${esc(task.title)}
+                </button>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-[var(--muted-foreground)] tabular-nums">
+                  <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    ${formatDateShort(task.startDate)} – ${formatDateShort(task.endDate)}
+                  </span>
+                  <select onchange="setTaskStatus('${task.id}', '${featureId || ''}', this.value)" title="Đổi nhanh trạng thái task"
+                    class="px-2 py-0.5 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                    style="color: var(${statusMeta.colorVar}); background: color-mix(in srgb, var(${statusMeta.colorVar}) 8%, var(--card)); border-color: color-mix(in srgb, var(${statusMeta.colorVar}) 30%, var(--border));">
+                    ${TASK_STATUSES.map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" onclick="openTaskModal('${task.id}', '${featureId || ''}')" title="Chỉnh sửa task" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" onclick="deleteTask('${task.id}', '${featureId || ''}')" title="Xóa task" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expanded Task Info: Note + Subtasks Collapse Button -->
+          ${isExpanded ? `
+            <div class="pl-5 pt-1.5 space-y-2 border-t border-[var(--border)]/60">
+              <!-- Note của task -->
+              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-md p-2 border border-[var(--border)]/60">
+                <span class="font-semibold text-[var(--foreground)]">Ghi chú:</span>
+                ${task.note ? esc(task.note) : '<span class="italic">Chưa có ghi chú</span>'}
+              </div>
+
+              <!-- Nút Collapse các task con (nếu có) + Thêm task con -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                ${subs.length > 0 ? `
+                  <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border transition hover:opacity-90"
+                    style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
+                    <span>${isSubExpanded ? 'Thu gọn' : 'Hiện'} task con (${doneSubs}/${subs.length})</span>
+                    <svg class="w-3.5 h-3.5 transition-transform ${isSubExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                ` : `<span class="text-xs text-[var(--muted-foreground)]">Chưa có task con</span>`}
+
+                <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)]/12 text-[var(--primary)] border border-[var(--primary)]/40 hover:bg-[var(--primary)]/20 transition">
+                  + Thêm task con
+                </button>
+              </div>
+
+              <!-- Subtasks List -->
+              ${subs.length > 0 && isSubExpanded ? `
+                <div class="space-y-1.5 pt-1">
+                  ${subs.map(sub => `
+                    <div class="flex items-center justify-between gap-2 text-xs bg-[var(--card)] px-2.5 py-1.5 rounded border border-[var(--border)]">
+                      <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+                        <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--primary)] rounded" />
+                        <span class="${sub.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} break-words">${esc(sub.title)}</span>
+                      </label>
+                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Xóa task con" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1">
+                        ×
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <!-- Collapsed preview: still show Note snippet & Subtask collapse pill if any -->
+            <div class="pl-6 flex flex-wrap items-center justify-between gap-2">
+              ${task.note ? `<p class="text-xs text-[var(--muted-foreground)] line-clamp-2 flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
+              ${subs.length > 0 ? `
+                <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-md border shrink-0 transition hover:opacity-90"
+                  style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
+                  Task con: ${doneSubs}/${subs.length}
+                </button>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // WORK MODE: BOARD VIEW
+    // =========================================================================
+    function renderWorkBoard(proj) {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          ${FEATURE_STATUSES.map(col => {
+            const features = proj.features.filter(f => {
+              if (f.status !== col.id) return false;
+              if (!state.searchQuery.trim()) return true;
+              return matchesSearch(f.name) || matchesSearch(f.description) || matchesSearch(f.cancelReason) || (f.tasks || []).some(taskMatches);
+            });
+
+            return `
+              <section ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
+                class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
+                <!-- Column Header -->
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                    <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
+                  </div>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
+                    ${features.length}
+                  </span>
+                </div>
+
+                <!-- Feature Cards -->
+                <div class="p-2.5 space-y-2.5">
+                  ${features.length === 0 ? `
+                    <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                      Kéo feature vào đây hoặc bấm thêm mới
+                    </div>
+                  ` : features.map(feat => renderFeatureCard(feat)).join('')}
+
+                  <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                    + Thêm Feature vào "${esc(col.short)}"
+                  </button>
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderFeatureCard(feat) {
+      const isExpanded = !!state.expandedFeatures[feat.id];
+      const tasks = (feat.tasks || []).filter(taskMatches);
+      const totalTasks = (feat.tasks || []).length;
+      const doneTasks = (feat.tasks || []).filter(t => t.status === 'done').length;
+      const statusMeta = getFeatureStatusMeta(feat.status);
+      const hasCancelBanner = feat.status === 'cancelled' && !!feat.cancelReason;
+      const showBody = isExpanded || hasCancelBanner;
+
+      return `
+        <div draggable="true" ondragstart="onDragStartFeature(event, '${feat.id}')" ondragend="onDragEnd(event)"
+          ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskOntoFeature(event, '${feat.id}')"
+          class="rounded-lg border border-[var(--card-border)] overflow-hidden cursor-grab active:cursor-grabbing transition" style="background: var(--card); border-left: 3px solid var(${statusMeta.colorVar});">
+          <!-- Feature Header -->
+          <div class="px-3 py-2 flex items-start justify-between gap-2" style="background: color-mix(in srgb, var(${statusMeta.colorVar}) 7%, var(--card)); ${showBody ? `border-bottom: 1px solid color-mix(in srgb, var(${statusMeta.colorVar}) 15%, var(--border));` : ''}">
+            <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-start gap-1.5 text-left min-w-0 flex-1 group">
+              <span class="mt-0.5 text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] transition shrink-0">
+                ${isExpanded
+                  ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
+                  : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
+                }
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug break-words">${esc(feat.name)}</h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs text-[var(--muted-foreground)] tabular-nums">
+                  <span class="whitespace-nowrap">${formatDateShort(feat.startDate)} – ${formatDateShort(feat.endDate)}</span>
+                  <span class="whitespace-nowrap font-semibold text-[var(--foreground)]">• ${doneTasks}/${totalTasks} tasks</span>
+                </div>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task vào feature này" class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">
+                + Task
+              </button>
+              <button type="button" onclick="openFeatureModal('${feat.id}')" title="Sửa feature" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" onclick="deleteFeature('${feat.id}')" title="Xóa feature" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          ${showBody ? `
+            <div class="p-2.5 space-y-2 bg-[var(--card)]">
+              <!-- Cancellation Reason Banner (always visible if cancelled) -->
+              ${hasCancelBanner ? `
+                <div class="text-xs rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--error)]/30 text-[var(--error)]">
+                  <span class="font-semibold">Lý do cancelled:</span> ${esc(feat.cancelReason)}
+                </div>
+              ` : ''}
+
+              <!-- Expanded Feature Body: Description & Nested Tasks -->
+              ${isExpanded ? `
+                <div class="space-y-2">
+                  ${feat.description ? `<p class="text-xs text-[var(--muted-foreground)]">${esc(feat.description)}</p>` : ''}
+
+                  <!-- Tasks inside Feature -->
+                  <div class="space-y-1.5">
+                    ${tasks.length === 0 ? `
+                      <div class="text-xs text-[var(--muted-foreground)] italic py-1">Chưa có task nào thuộc feature này.</div>
+                    ` : tasks.map(t => renderTaskCard(t, feat.id)).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERNAL MODE: BOARD VIEW (NO FEATURES, ONLY TASKS & SUBTASKS)
+    // =========================================================================
+    function renderInternalBoard(proj) {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          ${TASK_STATUSES.map(col => {
+            const tasks = (proj.tasks || []).filter(t => t.status === col.id && taskMatches(t));
+            return `
+              <section ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
+                class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                    <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
+                  </div>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
+                    ${tasks.length}
+                  </span>
+                </div>
+                <div class="p-2.5 space-y-2.5">
+                  ${tasks.length === 0 ? `
+                    <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                      Kéo task vào đây hoặc bấm thêm mới
+                    </div>
+                  ` : tasks.map(t => renderTaskCard(t, null)).join('')}
+
+                  <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                    + Thêm Task vào "${esc(col.label)}"
+                  </button>
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TIMELINE VIEW (WORK = FEATURES + THEIR TASKS; INTERNAL = TASKS + SUBTASKS)
+    // =========================================================================
+    function renderTimeline(proj) {
+      // Collect all dates to compute timeline range
+      const allDates = [];
+      if (proj.type === 'work') {
+        proj.features.forEach(f => {
+          if (f.startDate) allDates.push(f.startDate);
+          if (f.endDate) allDates.push(f.endDate);
+          (f.tasks || []).forEach(t => {
+            if (t.startDate) allDates.push(t.startDate);
+            if (t.endDate) allDates.push(t.endDate);
+          });
+        });
+      } else {
+        (proj.tasks || []).forEach(t => {
+          if (t.startDate) allDates.push(t.startDate);
+          if (t.endDate) allDates.push(t.endDate);
+        });
+      }
+
+      if (allDates.length === 0) {
+        return `
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-10 text-center text-sm text-[var(--muted-foreground)]">
+            Chưa có dữ liệu ngày để hiển thị Timeline. Hãy tạo ${proj.type === 'work' ? 'Feature hoặc Task' : 'Task'} mới!
+          </div>
+        `;
+      }
+
+      allDates.sort();
+      const minDate = new Date(allDates[0] + 'T00:00:00');
+      const maxDate = new Date(allDates[allDates.length - 1] + 'T00:00:00');
+      // Add 1 day padding on each side
+      minDate.setDate(minDate.getDate() - 1);
+      maxDate.setDate(maxDate.getDate() + 1);
+
+      const days = [];
+      const cur = new Date(minDate);
+      while (cur <= maxDate && days.length < 60) {
+        days.push(new Date(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const dayWidth = 44;
+      const totalWidth = days.length * dayWidth;
+
+      function getBarStyle(startIso, endIso) {
+        const s = startIso ? new Date(startIso + 'T00:00:00') : minDate;
+        const e = endIso ? new Date(endIso + 'T00:00:00') : s;
+        const startOffset = Math.max(0, Math.round((s - minDate) / 86400000));
+        const duration = Math.max(1, Math.round((e - s) / 86400000) + 1);
+        return `left: ${startOffset * dayWidth + 2}px; width: ${Math.max(dayWidth - 4, duration * dayWidth - 4)}px;`;
+      }
+
+      const dateHeaderHtml = days.map(d => {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+        return `<div style="width:${dayWidth}px" class="shrink-0 text-center text-xs py-2 border-r border-[var(--border)]/60 tabular-nums ${isWeekend ? 'bg-[var(--content)]/60 text-[var(--muted-foreground)]' : 'text-[var(--muted-foreground)]'}">${dd}/${mm}</div>`;
+      }).join('');
+
+      let rowsHtml = '';
+
+      if (proj.type === 'work') {
+        const visibleFeatures = proj.features.filter(f =>
+          !state.searchQuery.trim() || matchesSearch(f.name) || matchesSearch(f.description) || (f.tasks || []).some(taskMatches)
+        );
+
+        rowsHtml = visibleFeatures.map(feat => {
+          const stMeta = getFeatureStatusMeta(feat.status);
+          const isExpanded = state.expandedFeatures[feat.id] !== false; // default expanded in timeline if not explicitly collapsed
+          const tasks = (feat.tasks || []).filter(taskMatches);
+
+          const featRow = `
+            <div class="flex border-b border-[var(--border)] bg-[var(--content)]/40 hover:bg-[var(--content)]/70 transition">
+              <div class="w-64 sm:w-80 shrink-0 px-3 py-2.5 border-r border-[var(--border)] flex items-center justify-between gap-2">
+                <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                  <span class="text-[var(--muted-foreground)] shrink-0">${isExpanded ? '▾' : '▸'}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(feat.name)}</div>
+                    <div class="text-xs font-medium" style="color: var(${stMeta.colorVar});">${esc(stMeta.short)}</div>
+                  </div>
+                </button>
+                <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] shrink-0">+</button>
+              </div>
+              <div class="relative flex-1 min-h-[48px] flex items-center" style="min-width: ${totalWidth}px;">
+                <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar});"
+                  class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer shadow-xs truncate hover:opacity-90">
+                  ${esc(feat.name)}
+                </div>
+              </div>
+            </div>
+          `;
+
+          const taskRows = isExpanded ? tasks.map(t => {
+            const tMeta = getTaskStatusMeta(t.status);
+            const subCount = (t.subtasks || []).length;
+            return `
+              <div class="flex border-b border-[var(--border)]/60 bg-[var(--card)] hover:bg-[var(--content)]/30 transition">
+                <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-2 border-r border-[var(--border)] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium text-[var(--foreground)] truncate">↳ ${esc(t.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatDateShort(t.startDate)} – ${formatDateShort(t.endDate)}${subCount ? ` • ${subCount} task con` : ''}</div>
+                  </div>
+                </div>
+                <div class="relative flex-1 min-h-[40px] flex items-center" style="min-width: ${totalWidth}px;">
+                  <div onclick="openTaskModal('${t.id}', '${feat.id}')" style="${getBarStyle(t.startDate, t.endDate)} border-color: var(${tMeta.colorVar});"
+                    class="absolute h-6 rounded border-2 bg-[var(--content)] px-2 flex items-center text-xs font-medium text-[var(--foreground)] cursor-pointer truncate hover:border-[var(--primary)]">
+                    ${esc(t.title)}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('') : '';
+
+          return featRow + taskRows;
+        }).join('');
+      } else {
+        // INTERNAL TIMELINE: Only Tasks and Subtasks
+        const visibleTasks = (proj.tasks || []).filter(taskMatches);
+        rowsHtml = visibleTasks.map(t => {
+          const tMeta = getTaskStatusMeta(t.status);
+          const subs = t.subtasks || [];
+          const isSubExpanded = !!state.expandedSubtasks[t.id];
+          const doneSubs = subs.filter(s => s.done).length;
+
+          const taskRow = `
+            <div class="flex border-b border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]/40 transition">
+              <div class="w-64 sm:w-80 shrink-0 px-3 py-2.5 border-r border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(t.title)}</div>
+                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] tabular-nums">
+                    <span>${formatDateShort(t.startDate)} – ${formatDateShort(t.endDate)}</span>
+                    ${subs.length > 0 ? `
+                      <button type="button" onclick="toggleSubtasksExpand('${t.id}')" class="text-[var(--foreground)] font-medium hover:underline">
+                        ${isSubExpanded ? '▾' : '▸'} ${doneSubs}/${subs.length} con
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[46px] flex items-center" style="min-width: ${totalWidth}px;">
+                <div onclick="openTaskModal('${t.id}', '')" style="${getBarStyle(t.startDate, t.endDate)} background: var(${tMeta.colorVar});"
+                  class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer truncate hover:opacity-90">
+                  ${esc(t.title)}
+                </div>
+              </div>
+            </div>
+          `;
+
+          const subRows = isSubExpanded ? subs.map(s => `
+            <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
+              <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
+                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${t.id}', '', '${s.id}')" class="accent-[var(--primary)]" />
+                <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate">${esc(s.title)}</span>
+              </div>
+              <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
+                Task con thuộc "${esc(t.title)}"
+              </div>
+            </div>
+          `).join('') : '';
+
+          return taskRow + subRows;
+        }).join('');
+      }
+
+      return `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+          <div class="overflow-x-auto">
+            <div class="min-w-max">
+              <!-- Timeline Header -->
+              <div class="flex border-b border-[var(--border)] bg-[var(--sidebar)]">
+                <div class="w-64 sm:w-80 shrink-0 px-3 py-2 border-r border-[var(--border)] text-xs font-semibold text-[var(--foreground)] flex items-center">
+                  ${proj.type === 'work' ? 'Feature & Task trực thuộc' : 'Task & Task con (Internal)'}
+                </div>
+                <div class="flex" style="min-width: ${totalWidth}px;">
+                  ${dateHeaderHtml}
+                </div>
+              </div>
+              <!-- Timeline Rows -->
+              ${rowsHtml || `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">Không có dữ liệu phù hợp bộ lọc.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDER
+    // =========================================================================
+    function applyTheme() {
+      const theme = state.theme || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) {
+        btn.textContent = theme === 'light' ? '☀️ Light' : '🌙 Dark';
+      }
+    }
+
+    function render() {
+      applyTheme();
+      renderChrome();
+      const proj = getActiveProject();
+      const main = document.getElementById('mainContainer');
+
+      if (state.viewMode === 'board') {
+        main.innerHTML = proj.type === 'work' ? renderWorkBoard(proj) : renderInternalBoard(proj);
+      } else {
+        main.innerHTML = renderTimeline(proj);
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIONS & MUTATIONS
+    // =========================================================================
+    window.toggleFeatureExpand = function(featId) {
+      state.expandedFeatures[featId] = !state.expandedFeatures[featId];
+      saveState();
+      render();
+    };
+
+    window.toggleTaskExpand = function(taskId) {
+      state.expandedTasks[taskId] = !state.expandedTasks[taskId];
+      saveState();
+      render();
+    };
+
+    window.toggleSubtasksExpand = function(taskId) {
+      state.expandedSubtasks[taskId] = !state.expandedSubtasks[taskId];
+      saveState();
+      render();
+    };
+
+    window.toggleTaskAndSubtasks = function(taskId) {
+      state.expandedTasks[taskId] = true;
+      state.expandedSubtasks[taskId] = true;
+      saveState();
+      render();
+    };
+
+    function findTaskContext(proj, taskId, featureId) {
+      if (proj.type === 'work') {
+        if (featureId) {
+          const feat = proj.features.find(f => f.id === featureId);
+          const task = feat?.tasks?.find(t => t.id === taskId);
+          if (task) return { feat, task };
+        }
+        for (const f of proj.features) {
+          const task = (f.tasks || []).find(t => t.id === taskId);
+          if (task) return { feat: f, task };
+        }
+      } else {
+        const task = (proj.tasks || []).find(t => t.id === taskId);
+        if (task) return { feat: null, task };
+      }
+      return { feat: null, task: null };
+    }
+
+    window.setTaskStatus = function(taskId, featureId, newStatus) {
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      if (task) {
+        task.status = newStatus;
+        saveState();
+        render();
+      }
+    };
+
+    window.setFeatureStatus = function(featId, newStatus) {
+      const proj = getActiveProject();
+      const feat = proj.features.find(f => f.id === featId);
+      if (!feat) return;
+      if (newStatus === 'cancelled' && !feat.cancelReason) {
+        openFeatureModal(featId, 'cancelled');
+        return;
+      }
+      feat.status = newStatus;
+      saveState();
+      render();
+    };
+
+    window.toggleSubtaskDone = function(taskId, featureId, subId) {
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      const sub = task?.subtasks?.find(s => s.id === subId);
+      if (sub) {
+        sub.done = !sub.done;
+        saveState();
+        render();
+      }
+    };
+
+    window.deleteSubtask = function(taskId, featureId, subId) {
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      if (task && task.subtasks) {
+        task.subtasks = task.subtasks.filter(s => s.id !== subId);
+        saveState();
+        render();
+      }
+    };
+
+    window.promptAddSubtask = function(taskId, featureId) {
+      openModal(`
+        <h3 class="text-base font-semibold">Thêm Task con</h3>
+        <form id="subtaskForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên task con *</label>
+            <input id="subTitleInput" type="text" required placeholder="Nhập nội dung task con..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Thêm</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('subTitleInput').focus();
+      document.getElementById('subtaskForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = document.getElementById('subTitleInput').value.trim();
+        if (!title) return;
+        const proj = getActiveProject();
+        const { task } = findTaskContext(proj, taskId, featureId);
+        if (task) {
+          task.subtasks = task.subtasks || [];
+          task.subtasks.push({ id: uid('sub'), title, done: false });
+          state.expandedTasks[taskId] = true;
+          state.expandedSubtasks[taskId] = true;
+          saveState();
+          closeModal();
+          render();
+        }
+      };
+    };
+
+    window.deleteTask = function(taskId, featureId) {
+      const proj = getActiveProject();
+      if (proj.type === 'work') {
+        const feat = proj.features.find(f => f.id === featureId);
+        if (feat) feat.tasks = (feat.tasks || []).filter(t => t.id !== taskId);
+      } else {
+        proj.tasks = (proj.tasks || []).filter(t => t.id !== taskId);
+      }
+      saveState();
+      render();
+    };
+
+    window.deleteFeature = function(featId) {
+      const proj = getActiveProject();
+      proj.features = proj.features.filter(f => f.id !== featId);
+      saveState();
+      render();
+    };
+
+    // =========================================================================
+    // MODALS (PROJECT, FEATURE, TASK)
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    window.closeModal = function() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    };
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function openNewProjectModal() {
+      openModal(`
+        <h3 class="text-base font-semibold">Tạo Dự Án Mới</h3>
+        <form id="projectForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên dự án *</label>
+            <input id="projNameInput" type="text" required placeholder="VD: App Mobile Khách Hàng" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Loại dự án (Type) *</label>
+            <select id="projTypeInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <option value="work">Work — Có Feature (Đang chờ test, Test done, Cancelled) & Tasks</option>
+              <option value="internal">Internal — Chỉ gồm Task & Task con (Không có Feature)</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Tạo dự án</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('projNameInput').focus();
+      document.getElementById('projectForm').onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById('projNameInput').value.trim();
+        const type = document.getElementById('projTypeInput').value;
+        if (!name) return;
+        const newProj = { id: uid('proj'), name, type, features: [], tasks: [] };
+        state.projects.push(newProj);
+        state.activeProjectId = newProj.id;
+        saveState();
+        closeModal();
+        render();
+      };
+    }
+
+    window.openFeatureModal = function(featId = null, defaultStatus = 'waiting_test') {
+      const proj = getActiveProject();
+      if (proj.type !== 'work') return;
+      const feat = featId ? proj.features.find(f => f.id === featId) : null;
+      const statusVal = feat ? (defaultStatus === 'cancelled' ? 'cancelled' : feat.status) : defaultStatus;
+      const today = new Date().toISOString().slice(0, 10);
+
+      openModal(`
+        <h3 class="text-base font-semibold">${feat ? 'Chỉnh sửa Feature' : 'Tạo Feature Mới'}</h3>
+        <form id="featureForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên Feature *</label>
+            <input id="featNameInput" type="text" required value="${esc(feat?.name || '')}" placeholder="VD: Đăng nhập SSO Google" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Trạng thái Feature</label>
+            <select id="featStatusInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              ${FEATURE_STATUSES.map(s => `<option value="${s.id}" ${statusVal === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div id="cancelReasonWrap" class="${statusVal === 'cancelled' ? '' : 'hidden'}">
+            <label class="block text-xs font-medium text-[var(--error)] mb-1">Lý do bị cancelled</label>
+            <input id="featCancelReasonInput" type="text" value="${esc(feat?.cancelReason || '')}" placeholder="VD: Dev không qua test mà release luôn..." class="w-full bg-[var(--content)] border border-[var(--error)]/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--error)]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Start Date</label>
+              <input id="featStartInput" type="date" value="${esc(feat?.startDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">End Date</label>
+              <input id="featEndInput" type="date" value="${esc(feat?.endDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Mô tả</label>
+            <textarea id="featDescInput" rows="2" placeholder="Mô tả phạm vi feature..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(feat?.description || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${feat ? 'Lưu thay đổi' : 'Tạo Feature'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('featStatusInput').onchange = (e) => {
+        document.getElementById('cancelReasonWrap').classList.toggle('hidden', e.target.value !== 'cancelled');
+      };
+
+      document.getElementById('featureForm').onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById('featNameInput').value.trim();
+        const status = document.getElementById('featStatusInput').value;
+        const cancelReason = status === 'cancelled' ? document.getElementById('featCancelReasonInput').value.trim() : '';
+        const startDate = document.getElementById('featStartInput').value;
+        const endDate = document.getElementById('featEndInput').value;
+        const description = document.getElementById('featDescInput').value.trim();
+        if (!name) return;
+
+        if (feat) {
+          Object.assign(feat, { name, status, cancelReason, startDate, endDate, description });
+        } else {
+          const newId = uid('feat');
+          proj.features.push({ id: newId, name, status, cancelReason, startDate, endDate, description, tasks: [] });
+          state.expandedFeatures[newId] = true;
+        }
+        saveState();
+        closeModal();
+        render();
+      };
+    };
+
+    window.openTaskModal = function(taskId = null, featureId = null, defaultStatus = 'todo') {
+      const proj = getActiveProject();
+      if (proj.type === 'work' && proj.features.length === 0) {
+        alert('Dự án Work chưa có Feature nào. Hãy tạo ít nhất 1 Feature trước!');
+        openFeatureModal();
+        return;
+      }
+
+      const ctx = taskId ? findTaskContext(proj, taskId, featureId) : { feat: null, task: null };
+      const task = ctx.task;
+      const selectedFeatId = ctx.feat?.id || featureId || (proj.features[0]?.id || '');
+      const today = new Date().toISOString().slice(0, 10);
+
+      openModal(`
+        <h3 class="text-base font-semibold">${task ? 'Chỉnh sửa Task' : 'Tạo Task Mới'}</h3>
+        <form id="taskForm" class="space-y-3">
+          ${proj.type === 'work' ? `
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Thuộc Feature *</label>
+              <select id="taskFeatureSelect" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+                ${proj.features.map(f => {
+                  const st = getFeatureStatusMeta(f.status);
+                  return `<option value="${esc(f.id)}" ${f.id === selectedFeatId ? 'selected' : ''}>${esc(f.name)} (${esc(st.short)})</option>`;
+                }).join('')}
+              </select>
+            </div>
+          ` : ''}
+
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên Task *</label>
+            <input id="taskTitleInput" type="text" required value="${esc(task?.title || '')}" placeholder="Nhập tên task..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Start Date</label>
+              <input id="taskStartInput" type="date" value="${esc(task?.startDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">End Date</label>
+              <input id="taskEndInput" type="date" value="${esc(task?.endDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Trạng thái</label>
+            <select id="taskStatusInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">
+              ${TASK_STATUSES.map(s => `<option value="${s.id}" ${(task?.status || defaultStatus) === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Note (Ghi chú của task)</label>
+            <textarea id="taskNoteInput" rows="3" placeholder="Nhập ghi chú chi tiết cho task..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(task?.note || '')}</textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${task ? 'Lưu thay đổi' : 'Tạo Task'}</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('taskTitleInput').focus();
+      document.getElementById('taskForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = document.getElementById('taskTitleInput').value.trim();
+        const startDate = document.getElementById('taskStartInput').value;
+        const endDate = document.getElementById('taskEndInput').value;
+        const status = document.getElementById('taskStatusInput').value;
+        const note = document.getElementById('taskNoteInput').value.trim();
+        if (!title) return;
+
+        if (proj.type === 'work') {
+          const targetFeatId = document.getElementById('taskFeatureSelect').value;
+          const targetFeat = proj.features.find(f => f.id === targetFeatId);
+          if (!targetFeat) return;
+
+          if (task) {
+            // If feature changed, move task
+            if (ctx.feat && ctx.feat.id !== targetFeatId) {
+              ctx.feat.tasks = ctx.feat.tasks.filter(t => t.id !== task.id);
+              targetFeat.tasks.push(task);
+            }
+            Object.assign(task, { title, startDate, endDate, status, note });
+          } else {
+            const newTaskId = uid('task');
+            targetFeat.tasks = targetFeat.tasks || [];
+            targetFeat.tasks.push({ id: newTaskId, title, startDate, endDate, status, note, subtasks: [] });
+            state.expandedFeatures[targetFeatId] = true;
+            state.expandedTasks[newTaskId] = true;
+          }
+        } else {
+          if (task) {
+            Object.assign(task, { title, startDate, endDate, status, note });
+          } else {
+            const newTaskId = uid('int_task');
+            proj.tasks = proj.tasks || [];
+            proj.tasks.push({ id: newTaskId, title, startDate, endDate, status, note, subtasks: [] });
+            state.expandedTasks[newTaskId] = true;
+          }
+        }
+
+        saveState();
+        closeModal();
+        render();
+      };
+    };
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('projectSelect').addEventListener('change', (e) => {
+      state.activeProjectId = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById('viewBoardBtn').addEventListener('click', () => {
+      state.viewMode = 'board';
+      saveState();
+      render();
+    });
+
+    document.getElementById('viewTimelineBtn').addEventListener('click', () => {
+      state.viewMode = 'timeline';
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnNewProject').addEventListener('click', openNewProjectModal);
+    document.getElementById('btnNewFeature').addEventListener('click', () => openFeatureModal());
+    document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal());
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('btnExpandAll').addEventListener('click', () => {
+      const proj = getActiveProject();
+      if (proj.type === 'work') {
+        proj.features.forEach(f => {
+          state.expandedFeatures[f.id] = true;
+          (f.tasks || []).forEach(t => {
+            state.expandedTasks[t.id] = true;
+            state.expandedSubtasks[t.id] = true;
+          });
+        });
+      } else {
+        (proj.tasks || []).forEach(t => {
+          state.expandedTasks[t.id] = true;
+          state.expandedSubtasks[t.id] = true;
+        });
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnCollapseAll').addEventListener('click', () => {
+      state.expandedFeatures = {};
+      state.expandedTasks = {};
+      state.expandedSubtasks = {};
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnThemeToggle').addEventListener('click', () => {
+      state.theme = (state.theme || 'light') === 'light' ? 'dark' : 'light';
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnResetData').addEventListener('click', () => {
+      if (confirm('Khôi phục lại dữ liệu mẫu ban đầu?')) {
+        state = getDefaultData();
+        saveState();
+        render();
+      }
+    });
+
+    // =========================================================================
+    // GOOGLE SHEET SYNC
+    // =========================================================================
+    const DEFAULT_SHEET_ID = '1pIecqRSstOBF9eC1H9KSCCUk48484VuqZ3bziUa69gk';
+
+    const APPS_SCRIPT_CODE = `// Dán vào Tiện ích mở rộng -> Apps Script trong Google Sheet
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const readTab = (name) => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return [];
+    const rows = sh.getDataRange().getValues();
+    if (rows.length < 2) return [];
+    const headers = rows[0];
+    return rows.slice(1).filter(r => r[0] !== '').map(r => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = r[i]);
+      return obj;
+    });
+  };
+  return ContentService.createTextOutput(JSON.stringify({
+    projects: readTab('Projects'),
+    features: readTab('Features'),
+    tasks: readTab('Tasks'),
+    subtasks: readTab('Subtasks')
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const writeTab = (name, headers, rows) => {
+    let sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    sh.clearContents();
+    const data = [headers, ...rows];
+    sh.getRange(1, 1, data.length, headers.length).setValues(data);
+  };
+  writeTab('Projects', ['id','name','type'], payload.projects || []);
+  writeTab('Features', ['id','projectId','name','status','cancelReason','startDate','endDate','description'], payload.features || []);
+  writeTab('Tasks', ['id','projectId','featureId','title','startDate','endDate','status','note'], payload.tasks || []);
+  writeTab('Subtasks', ['id','taskId','title','done'], payload.subtasks || []);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function stateToSheetTables() {
+      const projects = [];
+      const features = [];
+      const tasks = [];
+      const subtasks = [];
+
+      state.projects.forEach(p => {
+        projects.push([p.id, p.name, p.type]);
+        if (p.type === 'work') {
+          (p.features || []).forEach(f => {
+            features.push([f.id, p.id, f.name, f.status, f.cancelReason || '', f.startDate || '', f.endDate || '', f.description || '']);
+            (f.tasks || []).forEach(t => {
+              tasks.push([t.id, p.id, f.id, t.title, t.startDate || '', t.endDate || '', t.status, t.note || '']);
+              (t.subtasks || []).forEach(s => {
+                subtasks.push([s.id, t.id, s.title, !!s.done]);
+              });
+            });
+          });
+        } else {
+          (p.tasks || []).forEach(t => {
+            tasks.push([t.id, p.id, '', t.title, t.startDate || '', t.endDate || '', t.status, t.note || '']);
+            (t.subtasks || []).forEach(s => {
+              subtasks.push([s.id, t.id, s.title, !!s.done]);
+            });
+          });
+        }
+      });
+      return { projects, features, tasks, subtasks };
+    }
+
+    function applySheetDataToState(data) {
+      const projMap = {};
+      (data.projects || []).forEach(p => {
+        projMap[p.id] = { id: String(p.id), name: String(p.name), type: p.type === 'internal' ? 'internal' : 'work', features: [], tasks: [] };
+      });
+      const featMap = {};
+      (data.features || []).forEach(f => {
+        const feat = {
+          id: String(f.id), name: String(f.name), status: f.status || 'waiting_test',
+          cancelReason: f.cancelReason || '', startDate: String(f.startDate || '').slice(0, 10),
+          endDate: String(f.endDate || '').slice(0, 10), description: f.description || '', tasks: []
+        };
+        featMap[feat.id] = feat;
+        if (projMap[f.projectId]) projMap[f.projectId].features.push(feat);
+      });
+      const taskMap = {};
+      (data.tasks || []).forEach(t => {
+        const task = {
+          id: String(t.id), title: String(t.title),
+          startDate: String(t.startDate || '').slice(0, 10), endDate: String(t.endDate || '').slice(0, 10),
+          status: t.status || 'todo', note: t.note || '', subtasks: []
+        };
+        taskMap[task.id] = task;
+        if (t.featureId && featMap[t.featureId]) {
+          featMap[t.featureId].tasks.push(task);
+        } else if (projMap[t.projectId]) {
+          projMap[t.projectId].tasks.push(task);
+        }
+      });
+      (data.subtasks || []).forEach(s => {
+        if (taskMap[s.taskId]) {
+          taskMap[s.taskId].subtasks.push({
+            id: String(s.id), title: String(s.title),
+            done: s.done === true || String(s.done).toUpperCase() === 'TRUE'
+          });
+        }
+      });
+      const newProjects = Object.values(projMap);
+      state.projects = newProjects;
+      if (!projMap[state.activeProjectId]) {
+        state.activeProjectId = newProjects[0]?.id || '';
+      }
+      saveState();
+      render();
+    }
+
+    // Tự động đồng bộ từ Google Sheet khi tải trang (nếu đã cấu hình Apps Script URL)
+    async function autoPullFromSheet() {
+      if (!state.appsScriptUrl) return;
+      try {
+        const res = await fetch(state.appsScriptUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+        applySheetDataToState(data);
+      } catch (e) {
+        console.warn('Auto-pull Google Sheet skipped:', e);
+      }
+    }
+
+    function openGoogleSheetModal() {
+      const sheetId = state.sheetId || DEFAULT_SHEET_ID;
+      const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
+      const webAppUrl = state.appsScriptUrl || '';
+
+      openModal(`
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-semibold">📊 Kết nối Google Sheet</h3>
+          <a href="${esc(sheetUrl)}" target="_blank" rel="noopener" class="text-xs font-medium text-[var(--primary)] hover:underline">Mở Google Sheet ↗</a>
+        </div>
+
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 space-y-1.5 text-xs">
+          <div class="font-semibold text-[var(--foreground)]">Google Sheet đã tạo sẵn (4 tab: Projects, Features, Tasks, Subtasks)</div>
+          <div class="text-[var(--muted-foreground)] break-all font-mono">${esc(sheetUrl)}</div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold text-[var(--foreground)]">Apps Script Web App URL (để đồng bộ 2 chiều từ trình duyệt)</label>
+          <input id="appsScriptUrlInput" type="url" value="${esc(webAppUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSaveSheetCfg" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]">Lưu URL</button>
+            <button id="btnPullSheet" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">⬇️ Tải từ Sheet</button>
+            <button id="btnPushSheet" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--success)] text-white hover:opacity-90">⬆️ Đẩy lên Sheet</button>
+          </div>
+          <div id="sheetSyncMsg" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <details class="rounded-lg border border-[var(--border)] bg-[var(--content)]/50 p-3 text-xs space-y-2">
+          <summary class="cursor-pointer font-semibold text-[var(--foreground)]">Hướng dẫn lấy Apps Script URL (1 lần duy nhất)</summary>
+          <ol class="list-decimal pl-4 space-y-1 text-[var(--muted-foreground)] pt-2">
+            <li>Mở Google Sheet ở trên → chọn <b>Tiện ích mở rộng → Apps Script</b>.</li>
+            <li>Dán đoạn mã bên dưới vào và bấm <b>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</b> (Ai có quyền truy cập: <i>Bất kỳ ai</i>).</li>
+            <li>Copy URL nhận được và dán vào ô phía trên.</li>
+          </ol>
+          <textarea id="appsScriptCodeBox" readonly rows="6" class="w-full font-mono text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg p-2 text-[var(--foreground)] focus:outline-none select-all">${esc(APPS_SCRIPT_CODE)}</textarea>
+          <div class="flex items-center gap-2">
+            <button id="btnCopyAppsScript" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] font-medium">📋 Copy mã Apps Script</button>
+            <span id="copyAppsScriptStatus" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+        </details>
+
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+          <button id="btnExportJsonBackup" type="button" class="text-xs font-medium text-[var(--primary)] hover:underline">Tải backup JSON</button>
+          <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Đóng</button>
+        </div>
+      `);
+
+      const msgEl = document.getElementById('sheetSyncMsg');
+      const getUrl = () => document.getElementById('appsScriptUrlInput').value.trim();
+
+      document.getElementById('btnSaveSheetCfg').onclick = () => {
+        state.appsScriptUrl = getUrl();
+        saveState();
+        msgEl.textContent = 'Đã lưu Apps Script URL.';
+      };
+
+      document.getElementById('btnPullSheet').onclick = async () => {
+        const url = getUrl();
+        if (!url) { msgEl.textContent = 'Vui lòng nhập Apps Script Web App URL trước.'; return; }
+        state.appsScriptUrl = url; saveState();
+        msgEl.textContent = 'Đang tải dữ liệu từ Google Sheet...';
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          applySheetDataToState(data);
+          msgEl.textContent = '✅ Đã đồng bộ dữ liệu từ Google Sheet về app!';
+        } catch (err) {
+          msgEl.textContent = '❌ Lỗi tải dữ liệu: ' + err.message;
+        }
+      };
+
+      document.getElementById('btnPushSheet').onclick = async () => {
+        const url = getUrl();
+        if (!url) { msgEl.textContent = 'Vui lòng nhập Apps Script Web App URL trước.'; return; }
+        state.appsScriptUrl = url; saveState();
+        msgEl.textContent = 'Đang đẩy dữ liệu lên Google Sheet...';
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(stateToSheetTables())
+          });
+          msgEl.textContent = '✅ Đã gửi yêu cầu cập nhật lên Google Sheet!';
+        } catch (err) {
+          msgEl.textContent = '❌ Lỗi đẩy dữ liệu: ' + err.message;
+        }
+      };
+
+      document.getElementById('btnCopyAppsScript').onclick = async () => {
+        const btn = document.getElementById('btnCopyAppsScript');
+        const statusEl = document.getElementById('copyAppsScriptStatus');
+        const box = document.getElementById('appsScriptCodeBox');
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+            copied = true;
+          }
+        } catch {}
+        if (!copied && box) {
+          box.focus();
+          box.select();
+          box.setSelectionRange(0, box.value.length);
+          try {
+            copied = document.execCommand('copy');
+          } catch {}
+        }
+        if (copied) {
+          btn.textContent = '✅ Đã copy!';
+          statusEl.textContent = '';
+        } else {
+          if (box) { box.focus(); box.select(); }
+          statusEl.textContent = 'Trình duyệt chặn copy tự động — hãy bấm Ctrl+C (hoặc Cmd+C) ở khung trên.';
+        }
+      };
+
+      document.getElementById('btnExportJsonBackup').onclick = () => {
+        const blob = new Blob([JSON.stringify(stateToSheetTables(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'project_manager_sheets_backup.json';
+        a.click();
+      };
+    }
+
+    document.getElementById('btnGoogleSheet').addEventListener('click', openGoogleSheetModal);
+
+    // =========================================================================
+    // DRAG & DROP
+    // =========================================================================
+    let dragItem = null;
+
+    window.onDragStartFeature = function(e, featId) {
+      e.stopPropagation();
+      dragItem = { kind: 'feature', id: featId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', featId);
+      e.currentTarget.classList.add('opacity-50');
+    };
+
+    window.onDragStartTask = function(e, taskId, featureId) {
+      e.stopPropagation();
+      dragItem = { kind: 'task', id: taskId, featureId: featureId || '' };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', taskId);
+      e.currentTarget.classList.add('opacity-50');
+    };
+
+    window.onDragEnd = function(e) {
+      e.currentTarget.classList.remove('opacity-50');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      dragItem = null;
+    };
+
+    window.onDragOverDropZone = function(e, expectedKind) {
+      if (!dragItem || dragItem.kind !== expectedKind) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    };
+
+    window.onDragLeaveDropZone = function(e) {
+      if (!e.currentTarget.contains(e.relatedTarget)) {
+        e.currentTarget.classList.remove('drag-over');
+      }
+    };
+
+    window.onDropFeatureColumn = function(e, newStatus) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drag-over');
+      if (!dragItem || dragItem.kind !== 'feature') return;
+      const featId = dragItem.id;
+      dragItem = null;
+      setFeatureStatus(featId, newStatus);
+    };
+
+    window.onDropTaskColumn = function(e, newStatus) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drag-over');
+      if (!dragItem || dragItem.kind !== 'task') return;
+      const { id, featureId } = dragItem;
+      dragItem = null;
+      setTaskStatus(id, featureId, newStatus);
+    };
+
+    window.onDropTaskOntoFeature = function(e, targetFeatId) {
+      if (!dragItem || dragItem.kind !== 'task') return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.classList.remove('drag-over');
+      const { id, featureId } = dragItem;
+      dragItem = null;
+      if (!featureId || featureId === targetFeatId) return;
+
+      const proj = getActiveProject();
+      const sourceFeat = proj.features.find(f => f.id === featureId);
+      const targetFeat = proj.features.find(f => f.id === targetFeatId);
+      if (!sourceFeat || !targetFeat) return;
+
+      const taskIdx = (sourceFeat.tasks || []).findIndex(t => t.id === id);
+      if (taskIdx === -1) return;
+      const [movedTask] = sourceFeat.tasks.splice(taskIdx, 1);
+      targetFeat.tasks = targetFeat.tasks || [];
+      targetFeat.tasks.push(movedTask);
+      state.expandedFeatures[targetFeatId] = true;
+      saveState();
+      render();
+    };
+
+    // Initial render & optional auto-sync from Google Sheet
+    render();
+    autoPullFromSheet();
+  </script>
+</body>
+</html>

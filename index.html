@@ -945,32 +945,39 @@
               return matchesSearch(f.name) || matchesSearch(f.description) || matchesSearch(f.cancelReason) || (f.tasks || []).some(taskMatches);
             });
 
+            const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`work_${col.id}`]);
+
             return `
               <section ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
                 class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
-                <!-- Column Header -->
-                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);">
+                <!-- Column Header (Click to collapse/expand) -->
+                <button type="button" onclick="toggleColumnCollapse('work_${col.id}')"
+                  class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition hover:opacity-90"
+                  style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); ${isColCollapsed ? '' : `border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);`}">
                   <div class="flex items-center gap-2 min-w-0">
+                    <svg class="w-3.5 h-3.5 shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" style="color: var(${col.colorVar});" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                     <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
                     <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
                   </div>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
                     ${features.length}
                   </span>
-                </div>
+                </button>
 
                 <!-- Feature Cards -->
-                <div class="p-2.5 space-y-2.5">
-                  ${features.length === 0 ? `
-                    <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
-                      ${esc(t('dropFeatureHint'))}
-                    </div>
-                  ` : features.map(feat => renderFeatureCard(feat)).join('')}
+                ${!isColCollapsed ? `
+                  <div class="p-2.5 space-y-2.5">
+                    ${features.length === 0 ? `
+                      <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                        ${esc(t('dropFeatureHint'))}
+                      </div>
+                    ` : features.map(feat => renderFeatureCard(feat)).join('')}
 
-                  <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
-                    ${esc(t('addFeatureInto'))} "${esc(col.short)}"
-                  </button>
-                </div>
+                    <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                      ${esc(t('addFeatureInto'))} "${esc(col.short)}"
+                    </button>
+                  </div>
+                ` : ''}
               </section>
             `;
           }).join('')}
@@ -1058,29 +1065,35 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
           ${getTaskStatuses().map(col => {
             const tasks = (proj.tasks || []).filter(t => t.status === col.id && taskMatches(t));
+            const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`internal_${col.id}`]);
             return `
               <section ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
                 class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
-                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);">
+                <button type="button" onclick="toggleColumnCollapse('internal_${col.id}')"
+                  class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition hover:opacity-90"
+                  style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); ${isColCollapsed ? '' : `border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);`}">
                   <div class="flex items-center gap-2 min-w-0">
+                    <svg class="w-3.5 h-3.5 shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" style="color: var(${col.colorVar});" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                     <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
                     <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
                   </div>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
                     ${tasks.length}
                   </span>
-                </div>
-                <div class="p-2.5 space-y-2.5">
-                  ${tasks.length === 0 ? `
-                    <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
-                      ${esc(t('dropTaskHint'))}
-                    </div>
-                  ` : tasks.map(t => renderTaskCard(t, null)).join('')}
+                </button>
+                ${!isColCollapsed ? `
+                  <div class="p-2.5 space-y-2.5">
+                    ${tasks.length === 0 ? `
+                      <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                        ${esc(t('dropTaskHint'))}
+                      </div>
+                    ` : tasks.map(t => renderTaskCard(t, null)).join('')}
 
-                  <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
-                    ${esc(t('addTaskInto'))} "${esc(col.label)}"
-                  </button>
-                </div>
+                    <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                      ${esc(t('addTaskInto'))} "${esc(col.label)}"
+                    </button>
+                  </div>
+                ` : ''}
               </section>
             `;
           }).join('')}
@@ -1533,6 +1546,13 @@
     // =========================================================================
     // INTERACTIONS & MUTATIONS
     // =========================================================================
+    window.toggleColumnCollapse = function(colKey) {
+      state.collapsedColumns = state.collapsedColumns || {};
+      state.collapsedColumns[colKey] = !state.collapsedColumns[colKey];
+      saveState();
+      render();
+    };
+
     window.toggleFeatureExpand = function(featId) {
       state.expandedFeatures[featId] = !state.expandedFeatures[featId];
       saveState();

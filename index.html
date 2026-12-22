@@ -1989,6 +1989,14 @@
     });
 
     document.getElementById('btnCollapseAll').addEventListener('click', () => {
+      state.collapsedColumns = {
+        work_waiting_test: true,
+        work_test_done: true,
+        work_cancelled: true,
+        internal_todo: true,
+        internal_in_progress: true,
+        internal_done: true
+      };
       state.expandedFeatures = {};
       state.expandedTasks = {};
       state.expandedSubtasks = {};

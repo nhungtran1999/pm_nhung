@@ -71,7 +71,7 @@
           <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
             PM
           </div>
-          <h1 class="text-base font-semibold tracking-tight whitespace-nowrap">Quản Lý Dự Án</h1>
+          <h1 id="appTitle" class="text-base font-semibold tracking-tight whitespace-nowrap">Quản Lý Dự Án</h1>
         </div>
 
         <div class="h-5 w-px bg-[var(--border)] hidden sm:block"></div>
@@ -87,11 +87,17 @@
         </div>
       </div>
 
-      <!-- Right Controls: Google Sheet, Theme Toggle, View Switcher & Primary Actions -->
+      <!-- Right Controls: Google Sheet, Language, Theme Toggle, View Switcher & Primary Actions -->
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnGoogleSheet" type="button" title="Kết nối & Đồng bộ Google Sheet" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--success)]/40 bg-[var(--success)]/10 hover:bg-[var(--success)]/20 text-[var(--success)] transition flex items-center gap-1.5 whitespace-nowrap">
           📊 Google Sheet
         </button>
+
+        <select id="langSelect" title="Ngôn ngữ / Language / 语言" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="zh">🇨🇳 中文</option>
+        </select>
 
         <button id="btnThemeToggle" type="button" title="Chuyển giao diện Sáng / Tối" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--card)] text-[var(--foreground)] transition flex items-center gap-1.5 whitespace-nowrap">
           ☀️ Light
@@ -106,6 +112,10 @@
           <button id="viewTimelineBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="8" height="4" rx="1" fill="currentColor" opacity="0.3"/><rect x="10" y="10" width="9" height="4" rx="1" fill="currentColor" opacity="0.3"/></svg>
             Timeline
+          </button>
+          <button id="viewListBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            List
           </button>
         </div>
 
@@ -158,17 +168,287 @@
     // =========================================================================
     const STORAGE_KEY = 'pm_work_internal_v1';
 
-    const FEATURE_STATUSES = [
-      { id: 'waiting_test', label: 'Feature đang chờ test', short: 'Đang chờ test', colorVar: '--warning' },
-      { id: 'test_done', label: 'Feature test done (chưa release)', short: 'Test done • Chưa release', colorVar: '--success' },
-      { id: 'cancelled', label: 'Feature bị cancelled', short: 'Cancelled', colorVar: '--error' }
-    ];
+    const I18N = {
+      vi: {
+        appTitle: 'Quản Lý Dự Án',
+        newProject: '+ Dự án mới',
+        newFeature: '+ Tạo Feature',
+        newTask: '+ Tạo Task',
+        board: 'Board',
+        timeline: 'Timeline',
+        list: 'List',
+        searchPlaceholder: 'Tìm kiếm feature, task, ghi chú...',
+        expandAll: 'Mở rộng tất cả',
+        collapseAll: 'Thu gọn tất cả',
+        resetSample: 'Reset mẫu',
+        waitingTestLabel: 'Feature đang chờ test',
+        waitingTestShort: 'Đang chờ test',
+        testDoneLabel: 'Feature test done (chưa release)',
+        testDoneShort: 'Test done • Chưa release',
+        cancelledLabel: 'Feature bị cancelled',
+        cancelledShort: 'Cancelled',
+        todo: 'Cần làm',
+        inProgress: 'Đang thực hiện',
+        done: 'Hoàn thành',
+        noteLabel: 'Ghi chú:',
+        noNote: 'Chưa có ghi chú',
+        showSubtasks: 'Hiện task con',
+        hideSubtasks: 'Thu gọn task con',
+        noSubtasks: 'Chưa có task con',
+        addSubtask: '+ Thêm task con',
+        subtaskLabel: 'Task con:',
+        cancelReasonLabel: 'Lý do cancelled:',
+        noTasksInFeature: 'Chưa có task nào thuộc feature này.',
+        dropFeatureHint: 'Kéo feature vào đây hoặc bấm thêm mới',
+        dropTaskHint: 'Kéo task vào đây hoặc bấm thêm mới',
+        addFeatureInto: '+ Thêm Feature vào',
+        addTaskInto: '+ Thêm Task vào',
+        internalMode: 'Internal Mode (Không có Feature)',
+        completed: 'hoàn thành',
+        subtasksWord: 'Task con',
+        waitingShortStat: 'Chờ test',
+        testDoneStat: 'Test done',
+        cancelledStat: 'Cancelled',
+        tlWorkCol: 'Feature & Task trực thuộc',
+        tlInternalCol: 'Task & Task con (Internal)',
+        tlSubtaskOf: 'Task con thuộc',
+        tlNoData: 'Chưa có dữ liệu ngày để hiển thị Timeline.',
+        tlEmptyFilter: 'Không có dữ liệu phù hợp bộ lọc.',
+        listAll: 'Tất cả',
+        listIncomplete: 'Chưa xong',
+        listSort: 'Sắp xếp:',
+        sortSmallToLarge: 'Nhỏ → Lớn (Task con → Task → Feature)',
+        sortLargeToSmall: 'Lớn → Nhỏ (Feature → Task → Task con)',
+        sortHierarchy: 'Theo cấu trúc nhóm',
+        colType: 'Loại',
+        colWork: 'Công việc',
+        colTime: 'Thời gian',
+        colStatus: 'Trạng thái',
+        colNote: 'Ghi chú / Mô tả',
+        colAction: 'Thao tác',
+        listEmpty: 'Không có công việc nào phù hợp bộ lọc.',
+        subDone: '✓ Đã xong',
+        subTodo: '○ Chưa xong',
+        cancel: 'Hủy',
+        close: 'Đóng',
+        saveChanges: 'Lưu thay đổi',
+        add: 'Thêm',
+        createProjectTitle: 'Tạo Dự Án Mới',
+        projectName: 'Tên dự án *',
+        projectType: 'Loại dự án (Type) *',
+        createProjectBtn: 'Tạo dự án',
+        editFeatureTitle: 'Chỉnh sửa Feature',
+        createFeatureTitle: 'Tạo Feature Mới',
+        featureName: 'Tên Feature *',
+        featureStatus: 'Trạng thái Feature',
+        cancelReasonInput: 'Lý do bị cancelled',
+        startDate: 'Start Date',
+        endDate: 'End Date',
+        description: 'Mô tả',
+        createFeatureBtn: 'Tạo Feature',
+        editTaskTitle: 'Chỉnh sửa Task',
+        createTaskTitle: 'Tạo Task Mới',
+        belongsToFeature: 'Thuộc Feature *',
+        taskName: 'Tên Task *',
+        noteInput: 'Note (Ghi chú của task)',
+        createTaskBtn: 'Tạo Task',
+        addSubtaskTitle: 'Thêm Task con',
+        subtaskName: 'Tên task con *'
+      },
+      en: {
+        appTitle: 'Project Manager',
+        newProject: '+ New Project',
+        newFeature: '+ New Feature',
+        newTask: '+ New Task',
+        board: 'Board',
+        timeline: 'Timeline',
+        list: 'List',
+        searchPlaceholder: 'Search features, tasks, notes...',
+        expandAll: 'Expand all',
+        collapseAll: 'Collapse all',
+        resetSample: 'Reset demo',
+        waitingTestLabel: 'Waiting for Test',
+        waitingTestShort: 'Waiting Test',
+        testDoneLabel: 'Test Done (Unreleased)',
+        testDoneShort: 'Test Done • Unreleased',
+        cancelledLabel: 'Cancelled',
+        cancelledShort: 'Cancelled',
+        todo: 'To Do',
+        inProgress: 'In Progress',
+        done: 'Done',
+        noteLabel: 'Note:',
+        noNote: 'No notes yet',
+        showSubtasks: 'Show subtasks',
+        hideSubtasks: 'Hide subtasks',
+        noSubtasks: 'No subtasks',
+        addSubtask: '+ Add subtask',
+        subtaskLabel: 'Subtasks:',
+        cancelReasonLabel: 'Cancellation reason:',
+        noTasksInFeature: 'No tasks in this feature yet.',
+        dropFeatureHint: 'Drag feature here or click to add',
+        dropTaskHint: 'Drag task here or click to add',
+        addFeatureInto: '+ Add Feature to',
+        addTaskInto: '+ Add Task to',
+        internalMode: 'Internal Mode (No Features)',
+        completed: 'done',
+        subtasksWord: 'Subtasks',
+        waitingShortStat: 'Waiting Test',
+        testDoneStat: 'Test Done',
+        cancelledStat: 'Cancelled',
+        tlWorkCol: 'Feature & Tasks',
+        tlInternalCol: 'Tasks & Subtasks (Internal)',
+        tlSubtaskOf: 'Subtask of',
+        tlNoData: 'No date data to display Timeline.',
+        tlEmptyFilter: 'No items match the current filter.',
+        listAll: 'All',
+        listIncomplete: 'Incomplete',
+        listSort: 'Sort:',
+        sortSmallToLarge: 'Small → Large (Subtask → Task → Feature)',
+        sortLargeToSmall: 'Large → Small (Feature → Task → Subtask)',
+        sortHierarchy: 'By hierarchy',
+        colType: 'Type',
+        colWork: 'Item',
+        colTime: 'Dates',
+        colStatus: 'Status',
+        colNote: 'Note / Description',
+        colAction: 'Actions',
+        listEmpty: 'No items match the current filter.',
+        subDone: '✓ Done',
+        subTodo: '○ To Do',
+        cancel: 'Cancel',
+        close: 'Close',
+        saveChanges: 'Save changes',
+        add: 'Add',
+        createProjectTitle: 'Create New Project',
+        projectName: 'Project Name *',
+        projectType: 'Project Type *',
+        createProjectBtn: 'Create Project',
+        editFeatureTitle: 'Edit Feature',
+        createFeatureTitle: 'Create New Feature',
+        featureName: 'Feature Name *',
+        featureStatus: 'Feature Status',
+        cancelReasonInput: 'Cancellation Reason',
+        startDate: 'Start Date',
+        endDate: 'End Date',
+        description: 'Description',
+        createFeatureBtn: 'Create Feature',
+        editTaskTitle: 'Edit Task',
+        createTaskTitle: 'Create New Task',
+        belongsToFeature: 'Feature *',
+        taskName: 'Task Name *',
+        noteInput: 'Note',
+        createTaskBtn: 'Create Task',
+        addSubtaskTitle: 'Add Subtask',
+        subtaskName: 'Subtask Name *'
+      },
+      zh: {
+        appTitle: '项目管理',
+        newProject: '+ 新建项目',
+        newFeature: '+ 新建功能',
+        newTask: '+ 新建任务',
+        board: '看板',
+        timeline: '时间线',
+        list: '列表',
+        searchPlaceholder: '搜索功能、任务、备注...',
+        expandAll: '全部展开',
+        collapseAll: '全部收起',
+        resetSample: '重置示例',
+        waitingTestLabel: '待测试功能',
+        waitingTestShort: '待测试',
+        testDoneLabel: '测试完成（未发布）',
+        testDoneShort: '测试完成 • 未发布',
+        cancelledLabel: '已取消功能',
+        cancelledShort: '已取消',
+        todo: '待办',
+        inProgress: '进行中',
+        done: '已完成',
+        noteLabel: '备注：',
+        noNote: '暂无备注',
+        showSubtasks: '展开子任务',
+        hideSubtasks: '收起子任务',
+        noSubtasks: '暂无子任务',
+        addSubtask: '+ 添加子任务',
+        subtaskLabel: '子任务：',
+        cancelReasonLabel: '取消原因：',
+        noTasksInFeature: '该功能下暂无任务。',
+        dropFeatureHint: '拖拽功能到此处或点击添加',
+        dropTaskHint: '拖拽任务到此处或点击添加',
+        addFeatureInto: '+ 添加功能到',
+        addTaskInto: '+ 添加任务到',
+        internalMode: '内部模式（无功能分组）',
+        completed: '已完成',
+        subtasksWord: '子任务',
+        waitingShortStat: '待测试',
+        testDoneStat: '测试完成',
+        cancelledStat: '已取消',
+        tlWorkCol: '功能与关联任务',
+        tlInternalCol: '任务与子任务（内部）',
+        tlSubtaskOf: '所属任务',
+        tlNoData: '暂无日期数据可显示时间线。',
+        tlEmptyFilter: '没有符合筛选条件的数据。',
+        listAll: '全部',
+        listIncomplete: '未完成',
+        listSort: '排序：',
+        sortSmallToLarge: '从小到大（子任务 → 任务 → 功能）',
+        sortLargeToSmall: '从大到小（功能 → 任务 → 子任务）',
+        sortHierarchy: '按层级结构',
+        colType: '类型',
+        colWork: '工作项',
+        colTime: '时间',
+        colStatus: '状态',
+        colNote: '备注 / 描述',
+        colAction: '操作',
+        listEmpty: '没有符合筛选条件的工作项。',
+        subDone: '✓ 已完成',
+        subTodo: '○ 未完成',
+        cancel: '取消',
+        close: '关闭',
+        saveChanges: '保存更改',
+        add: '添加',
+        createProjectTitle: '新建项目',
+        projectName: '项目名称 *',
+        projectType: '项目类型 *',
+        createProjectBtn: '创建项目',
+        editFeatureTitle: '编辑功能',
+        createFeatureTitle: '新建功能',
+        featureName: '功能名称 *',
+        featureStatus: '功能状态',
+        cancelReasonInput: '取消原因',
+        startDate: '开始日期',
+        endDate: '结束日期',
+        description: '描述',
+        createFeatureBtn: '创建功能',
+        editTaskTitle: '编辑任务',
+        createTaskTitle: '新建任务',
+        belongsToFeature: '所属功能 *',
+        taskName: '任务名称 *',
+        noteInput: '任务备注',
+        createTaskBtn: '创建任务',
+        addSubtaskTitle: '添加子任务',
+        subtaskName: '子任务名称 *'
+      }
+    };
 
-    const TASK_STATUSES = [
-      { id: 'todo', label: 'Cần làm', colorVar: '--muted-foreground' },
-      { id: 'in_progress', label: 'Đang thực hiện', colorVar: '--primary' },
-      { id: 'done', label: 'Hoàn thành', colorVar: '--success' }
-    ];
+    function t(key) {
+      const lang = state.lang || 'vi';
+      return (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
+    }
+
+    function getFeatureStatuses() {
+      return [
+        { id: 'waiting_test', label: t('waitingTestLabel'), short: t('waitingTestShort'), colorVar: '--warning' },
+        { id: 'test_done', label: t('testDoneLabel'), short: t('testDoneShort'), colorVar: '--success' },
+        { id: 'cancelled', label: t('cancelledLabel'), short: t('cancelledShort'), colorVar: '--error' }
+      ];
+    }
+
+    function getTaskStatuses() {
+      return [
+        { id: 'todo', label: t('todo'), colorVar: '--muted-foreground' },
+        { id: 'in_progress', label: t('inProgress'), colorVar: '--primary' },
+        { id: 'done', label: t('done'), colorVar: '--success' }
+      ];
+    }
 
     function uid(prefix = 'id') {
       return prefix + '_' + Math.random().toString(36).slice(2, 9);
@@ -357,6 +637,35 @@
         .replace(/"/g, '&quot;');
     }
 
+    function formatNoteHtml(raw) {
+      if (!raw) return '<span class="italic">Chưa có ghi chú</span>';
+      const normalized = String(raw).replace(/\r\n/g, '\n');
+
+      const linkify = (escapedText) =>
+        escapedText.replace(/(https?:\/\/[^\s<]+)/g, (url) =>
+          `<a href="${url}" target="_blank" rel="noopener" class="text-[var(--primary)] underline break-all hover:opacity-80">${url}</a>`
+        );
+
+      // Split by ```...``` blocks (inline or multiline)
+      const parts = normalized.split(/```([\s\S]*?)```/g);
+      return parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          const inner = linkify(esc(part.trim()));
+          return `<blockquote class="my-1.5 px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] whitespace-pre-wrap break-words" style="border-left: 3px solid var(--primary);">${inner}</blockquote>`;
+        }
+        // Handle > quote lines in normal text segments
+        const lines = part.split('\n');
+        return lines.map((line, lIdx) => {
+          const isLast = lIdx === lines.length - 1;
+          if (/^\s*>\s?/.test(line)) {
+            const qText = linkify(esc(line.replace(/^\s*>\s?/, '')));
+            return `<blockquote class="my-1 px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] whitespace-pre-wrap break-words" style="border-left: 3px solid var(--primary);">${qText}</blockquote>`;
+          }
+          return linkify(esc(line)) + (isLast ? '' : '\n');
+        }).join('');
+      }).join('').trim();
+    }
+
     function formatDateShort(iso) {
       if (!iso) return '—';
       const parts = iso.split('-');
@@ -384,11 +693,13 @@
     }
 
     function getFeatureStatusMeta(statusId) {
-      return FEATURE_STATUSES.find(s => s.id === statusId) || FEATURE_STATUSES[0];
+      const list = getFeatureStatuses();
+      return list.find(s => s.id === statusId) || list[0];
     }
 
     function getTaskStatusMeta(statusId) {
-      return TASK_STATUSES.find(s => s.id === statusId) || TASK_STATUSES[0];
+      const list = getTaskStatuses();
+      return list.find(s => s.id === statusId) || list[0];
     }
 
     // =========================================================================
@@ -396,6 +707,30 @@
     // =========================================================================
     function renderChrome() {
       const proj = getActiveProject();
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect) langSelect.value = state.lang || 'vi';
+
+      const appTitle = document.getElementById('appTitle');
+      if (appTitle) appTitle.textContent = t('appTitle');
+      const btnNewProject = document.getElementById('btnNewProject');
+      if (btnNewProject) btnNewProject.textContent = t('newProject');
+      const btnNewFeature = document.getElementById('btnNewFeature');
+      if (btnNewFeature) {
+        btnNewFeature.textContent = t('newFeature');
+        btnNewFeature.style.display = proj.type === 'work' ? 'inline-flex' : 'none';
+      }
+      const btnNewTask = document.getElementById('btnNewTask');
+      if (btnNewTask) btnNewTask.textContent = t('newTask');
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+      const btnExpandAll = document.getElementById('btnExpandAll');
+      if (btnExpandAll) btnExpandAll.textContent = t('expandAll');
+      const btnCollapseAll = document.getElementById('btnCollapseAll');
+      if (btnCollapseAll) btnCollapseAll.textContent = t('collapseAll');
+      const btnResetData = document.getElementById('btnResetData');
+      if (btnResetData) btnResetData.textContent = t('resetSample');
+
       const select = document.getElementById('projectSelect');
       select.innerHTML = state.projects.map(p =>
         `<option value="${esc(p.id)}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.name)} (${p.type === 'work' ? 'Work' : 'Internal'})</option>`
@@ -410,17 +745,18 @@
         badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--accent)]/20 text-[var(--foreground)] border border-[var(--border)]';
       }
 
-      // Show/Hide Feature button based on project type
-      const btnNewFeature = document.getElementById('btnNewFeature');
-      btnNewFeature.style.display = proj.type === 'work' ? 'inline-flex' : 'none';
-
       // View mode buttons
       const boardBtn = document.getElementById('viewBoardBtn');
       const timelineBtn = document.getElementById('viewTimelineBtn');
+      const listBtn = document.getElementById('viewListBtn');
       const activeCls = 'px-3 py-1 text-xs font-semibold rounded-md transition flex items-center gap-1.5 bg-[var(--card)] text-[var(--foreground)] shadow-xs border border-[var(--border)]';
       const inactiveCls = 'px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
       boardBtn.className = state.viewMode === 'board' ? activeCls : inactiveCls;
       timelineBtn.className = state.viewMode === 'timeline' ? activeCls : inactiveCls;
+      listBtn.className = state.viewMode === 'list' ? activeCls : inactiveCls;
+      boardBtn.lastChild.textContent = ' ' + t('board');
+      timelineBtn.lastChild.textContent = ' ' + t('timeline');
+      listBtn.lastChild.textContent = ' ' + t('list');
 
       // Stats bar
       const statsEl = document.getElementById('projectStats');
@@ -433,11 +769,11 @@
         statsEl.innerHTML = `
           <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
           <span>•</span>
-          <span class="text-[var(--warning)] font-medium">${waiting} Chờ test</span>
+          <span class="text-[var(--warning)] font-medium">${waiting} ${esc(t('waitingShortStat'))}</span>
           <span>•</span>
-          <span class="text-[var(--success)] font-medium">${done} Test done</span>
+          <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
           <span>•</span>
-          <span class="text-[var(--error)] font-medium">${cancelled} Cancelled</span>
+          <span class="text-[var(--error)] font-medium">${cancelled} ${esc(t('cancelledStat'))}</span>
           <span>•</span>
           <span>${totalTasks} Tasks</span>
         `;
@@ -446,11 +782,11 @@
         const doneTasks = proj.tasks.filter(t => t.status === 'done').length;
         const totalSubs = proj.tasks.reduce((acc, t) => acc + (t.subtasks ? t.subtasks.length : 0), 0);
         statsEl.innerHTML = `
-          <span class="font-medium text-[var(--foreground)]">Internal Mode (Không có Feature)</span>
+          <span class="font-medium text-[var(--foreground)]">${esc(t('internalMode'))}</span>
           <span>•</span>
-          <span>${totalTasks} Tasks (${doneTasks} hoàn thành)</span>
+          <span>${totalTasks} Tasks (${doneTasks} ${esc(t('completed'))})</span>
           <span>•</span>
-          <span>${totalSubs} Task con</span>
+          <span>${totalSubs} ${esc(t('subtasksWord'))}</span>
         `;
       }
     }
@@ -489,17 +825,17 @@
                   <select onchange="setTaskStatus('${task.id}', '${featureId || ''}', this.value)" title="Đổi nhanh trạng thái task"
                     class="px-2 py-0.5 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     style="color: var(${statusMeta.colorVar}); background: color-mix(in srgb, var(${statusMeta.colorVar}) 8%, var(--card)); border-color: color-mix(in srgb, var(${statusMeta.colorVar}) 30%, var(--border));">
-                    ${TASK_STATUSES.map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
+                    ${getTaskStatuses().map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
                   </select>
                 </div>
               </div>
             </div>
 
             <div class="flex items-center gap-0.5 shrink-0">
-              <button type="button" onclick="openTaskModal('${task.id}', '${featureId || ''}')" title="Chỉnh sửa task" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <button type="button" onclick="openTaskModal('${task.id}', '${featureId || ''}')" title="Edit" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button type="button" onclick="deleteTask('${task.id}', '${featureId || ''}')" title="Xóa task" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+              <button type="button" onclick="deleteTask('${task.id}', '${featureId || ''}')" title="Delete" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
             </div>
@@ -510,8 +846,8 @@
             <div class="pl-5 pt-1.5 space-y-2 border-t border-[var(--border)]/60">
               <!-- Note của task -->
               <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-md p-2 border border-[var(--border)]/60">
-                <span class="font-semibold text-[var(--foreground)]">Ghi chú:</span>
-                ${task.note ? esc(task.note) : '<span class="italic">Chưa có ghi chú</span>'}
+                <div class="font-semibold text-[var(--foreground)] mb-1">${esc(t('noteLabel'))}</div>
+                <div class="whitespace-pre-wrap break-words leading-relaxed">${task.note ? formatNoteHtml(task.note) : `<span class="italic">${esc(t('noNote'))}</span>`}</div>
               </div>
 
               <!-- Nút Collapse các task con (nếu có) + Thêm task con -->
@@ -519,13 +855,13 @@
                 ${subs.length > 0 ? `
                   <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border transition hover:opacity-90"
                     style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
-                    <span>${isSubExpanded ? 'Thu gọn' : 'Hiện'} task con (${doneSubs}/${subs.length})</span>
+                    <span>${esc(isSubExpanded ? t('hideSubtasks') : t('showSubtasks'))} (${doneSubs}/${subs.length})</span>
                     <svg class="w-3.5 h-3.5 transition-transform ${isSubExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                ` : `<span class="text-xs text-[var(--muted-foreground)]">Chưa có task con</span>`}
+                ` : `<span class="text-xs text-[var(--muted-foreground)]">${esc(t('noSubtasks'))}</span>`}
 
                 <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)]/12 text-[var(--primary)] border border-[var(--primary)]/40 hover:bg-[var(--primary)]/20 transition">
-                  + Thêm task con
+                  ${esc(t('addSubtask'))}
                 </button>
               </div>
 
@@ -538,7 +874,7 @@
                         <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--primary)] rounded" />
                         <span class="${sub.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} break-words">${esc(sub.title)}</span>
                       </label>
-                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Xóa task con" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1">
+                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1">
                         ×
                       </button>
                     </div>
@@ -553,7 +889,7 @@
               ${subs.length > 0 ? `
                 <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-md border shrink-0 transition hover:opacity-90"
                   style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
-                  Task con: ${doneSubs}/${subs.length}
+                  ${esc(t('subtaskLabel'))} ${doneSubs}/${subs.length}
                 </button>
               ` : ''}
             </div>
@@ -568,7 +904,7 @@
     function renderWorkBoard(proj) {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-          ${FEATURE_STATUSES.map(col => {
+          ${getFeatureStatuses().map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
               if (!state.searchQuery.trim()) return true;
@@ -593,12 +929,12 @@
                 <div class="p-2.5 space-y-2.5">
                   ${features.length === 0 ? `
                     <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
-                      Kéo feature vào đây hoặc bấm thêm mới
+                      ${esc(t('dropFeatureHint'))}
                     </div>
                   ` : features.map(feat => renderFeatureCard(feat)).join('')}
 
                   <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
-                    + Thêm Feature vào "${esc(col.short)}"
+                    ${esc(t('addFeatureInto'))} "${esc(col.short)}"
                   </button>
                 </div>
               </section>
@@ -640,13 +976,13 @@
             </button>
 
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task vào feature này" class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">
+              <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Add task" class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">
                 + Task
               </button>
-              <button type="button" onclick="openFeatureModal('${feat.id}')" title="Sửa feature" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <button type="button" onclick="openFeatureModal('${feat.id}')" title="Edit" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button type="button" onclick="deleteFeature('${feat.id}')" title="Xóa feature" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+              <button type="button" onclick="deleteFeature('${feat.id}')" title="Delete" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
             </div>
@@ -657,7 +993,7 @@
               <!-- Cancellation Reason Banner (always visible if cancelled) -->
               ${hasCancelBanner ? `
                 <div class="text-xs rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--error)]/30 text-[var(--error)]">
-                  <span class="font-semibold">Lý do cancelled:</span> ${esc(feat.cancelReason)}
+                  <span class="font-semibold">${esc(t('cancelReasonLabel'))}</span> ${esc(feat.cancelReason)}
                 </div>
               ` : ''}
 
@@ -669,7 +1005,7 @@
                   <!-- Tasks inside Feature -->
                   <div class="space-y-1.5">
                     ${tasks.length === 0 ? `
-                      <div class="text-xs text-[var(--muted-foreground)] italic py-1">Chưa có task nào thuộc feature này.</div>
+                      <div class="text-xs text-[var(--muted-foreground)] italic py-1">${esc(t('noTasksInFeature'))}</div>
                     ` : tasks.map(t => renderTaskCard(t, feat.id)).join('')}
                   </div>
                 </div>
@@ -686,7 +1022,7 @@
     function renderInternalBoard(proj) {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-          ${TASK_STATUSES.map(col => {
+          ${getTaskStatuses().map(col => {
             const tasks = (proj.tasks || []).filter(t => t.status === col.id && taskMatches(t));
             return `
               <section ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
@@ -703,12 +1039,12 @@
                 <div class="p-2.5 space-y-2.5">
                   ${tasks.length === 0 ? `
                     <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
-                      Kéo task vào đây hoặc bấm thêm mới
+                      ${esc(t('dropTaskHint'))}
                     </div>
                   ` : tasks.map(t => renderTaskCard(t, null)).join('')}
 
                   <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
-                    + Thêm Task vào "${esc(col.label)}"
+                    ${esc(t('addTaskInto'))} "${esc(col.label)}"
                   </button>
                 </div>
               </section>
@@ -876,7 +1212,7 @@
                 <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate">${esc(s.title)}</span>
               </div>
               <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
-                Task con thuộc "${esc(t.title)}"
+                ${esc(t('tlSubtaskOf'))} "${esc(t.title)}"
               </div>
             </div>
           `).join('') : '';
@@ -892,15 +1228,240 @@
               <!-- Timeline Header -->
               <div class="flex border-b border-[var(--border)] bg-[var(--sidebar)]">
                 <div class="w-64 sm:w-80 shrink-0 px-3 py-2 border-r border-[var(--border)] text-xs font-semibold text-[var(--foreground)] flex items-center">
-                  ${proj.type === 'work' ? 'Feature & Task trực thuộc' : 'Task & Task con (Internal)'}
+                  ${esc(proj.type === 'work' ? t('tlWorkCol') : t('tlInternalCol'))}
                 </div>
                 <div class="flex" style="min-width: ${totalWidth}px;">
                   ${dateHeaderHtml}
                 </div>
               </div>
               <!-- Timeline Rows -->
-              ${rowsHtml || `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">Không có dữ liệu phù hợp bộ lọc.</div>`}
+              ${rowsHtml || `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">${esc(t('tlEmptyFilter'))}</div>`}
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LIST VIEW (FLATTENED: SUBTASKS, TASKS, FEATURES)
+    // =========================================================================
+    window.setListFilter = function(val) {
+      state.listFilter = val;
+      saveState();
+      render();
+    };
+
+    window.setListOrder = function(val) {
+      state.listOrder = val;
+      saveState();
+      render();
+    };
+
+    function renderList(proj) {
+      const filter = state.listFilter || 'all';
+      const order = state.listOrder || 'small_to_large';
+      const items = [];
+
+      const pushTaskAndSubs = (t, feat = null) => {
+        const taskParent = feat ? feat.name : '';
+        items.push({
+          kind: 'task',
+          rank: 2,
+          id: t.id,
+          featureId: feat ? feat.id : '',
+          title: t.title,
+          parentPath: taskParent,
+          startDate: t.startDate,
+          endDate: t.endDate,
+          status: t.status,
+          done: t.status === 'done',
+          note: t.note || ''
+        });
+        (t.subtasks || []).forEach(s => {
+          items.push({
+            kind: 'subtask',
+            rank: 1,
+            id: s.id,
+            taskId: t.id,
+            featureId: feat ? feat.id : '',
+            title: s.title,
+            parentPath: feat ? `${feat.name} › ${t.title}` : t.title,
+            startDate: '',
+            endDate: '',
+            status: s.done ? 'done' : 'todo',
+            done: !!s.done,
+            note: ''
+          });
+        });
+      };
+
+      if (proj.type === 'work') {
+        (proj.features || []).forEach(f => {
+          items.push({
+            kind: 'feature',
+            rank: 3,
+            id: f.id,
+            featureId: f.id,
+            title: f.name,
+            parentPath: '',
+            startDate: f.startDate,
+            endDate: f.endDate,
+            status: f.status,
+            done: f.status === 'test_done' || f.status === 'cancelled',
+            note: f.status === 'cancelled' && f.cancelReason ? `Lý do cancelled: ${f.cancelReason}` : (f.description || '')
+          });
+          (f.tasks || []).forEach(t => pushTaskAndSubs(t, f));
+        });
+      } else {
+        (proj.tasks || []).forEach(t => pushTaskAndSubs(t, null));
+      }
+
+      const filtered = items.filter(it => {
+        if (filter === 'incomplete' && it.done) return false;
+        if (filter !== 'all' && filter !== 'incomplete' && it.kind !== filter) return false;
+        if (state.searchQuery.trim()) {
+          return matchesSearch(it.title) || matchesSearch(it.note) || matchesSearch(it.parentPath);
+        }
+        return true;
+      });
+
+      if (order === 'small_to_large') {
+        filtered.sort((a, b) => a.rank - b.rank);
+      } else if (order === 'large_to_small') {
+        filtered.sort((a, b) => b.rank - a.rank);
+      }
+
+      const filterOptions = [
+        { id: 'all', label: `${t('listAll')} (${items.length})` },
+        { id: 'subtask', label: `${t('subtasksWord')} (${items.filter(i => i.kind === 'subtask').length})` },
+        { id: 'task', label: `Task (${items.filter(i => i.kind === 'task').length})` },
+        ...(proj.type === 'work' ? [{ id: 'feature', label: `Feature (${items.filter(i => i.kind === 'feature').length})` }] : []),
+        { id: 'incomplete', label: t('listIncomplete') }
+      ];
+
+      return `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+          <!-- List Toolbar -->
+          <div class="px-4 py-2.5 bg-[var(--sidebar)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filterOptions.map(opt => `
+                <button type="button" onclick="setListFilter('${opt.id}')"
+                  class="px-2.5 py-1 text-xs rounded-md border transition ${filter === opt.id
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+                    : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                  ${esc(opt.label)}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">${esc(t('listSort'))}</span>
+              <select onchange="setListOrder(this.value)" class="bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] rounded-md px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+                <option value="small_to_large" ${order === 'small_to_large' ? 'selected' : ''}>${esc(t('sortSmallToLarge'))}</option>
+                <option value="large_to_small" ${order === 'large_to_small' ? 'selected' : ''}>${esc(t('sortLargeToSmall'))}</option>
+                <option value="hierarchy" ${order === 'hierarchy' ? 'selected' : ''}>${esc(t('sortHierarchy'))}</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Flat Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--content)]/60 text-xs font-semibold text-[var(--muted-foreground)]">
+                  <th class="px-3.5 py-2.5 w-28">${esc(t('colType'))}</th>
+                  <th class="px-3.5 py-2.5 min-w-[240px]">${esc(t('colWork'))}</th>
+                  <th class="px-3.5 py-2.5 w-32 whitespace-nowrap">${esc(t('colTime'))}</th>
+                  <th class="px-3.5 py-2.5 w-44">${esc(t('colStatus'))}</th>
+                  <th class="px-3.5 py-2.5 min-w-[220px]">${esc(t('colNote'))}</th>
+                  <th class="px-3.5 py-2.5 w-20 text-right">${esc(t('colAction'))}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]/70 text-xs">
+                ${filtered.length === 0 ? `
+                  <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-[var(--muted-foreground)]">${esc(t('listEmpty'))}</td>
+                  </tr>
+                ` : filtered.map(it => {
+                  const kindBadge = it.kind === 'feature'
+                    ? `<span class="px-2 py-0.5 rounded font-semibold border" style="color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--card)); border-color: color-mix(in srgb, var(--primary) 30%, var(--border));">Feature</span>`
+                    : it.kind === 'task'
+                      ? `<span class="px-2 py-0.5 rounded font-semibold border" style="color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, var(--card)); border-color: color-mix(in srgb, var(--warning) 30%, var(--border));">Task</span>`
+                      : `<span class="px-2 py-0.5 rounded font-semibold border" style="color: var(--muted-foreground); background: var(--content); border-color: var(--border);">${esc(t('subtasksWord'))}</span>`;
+
+                  let statusControl = '';
+                  if (it.kind === 'feature') {
+                    const fMeta = getFeatureStatusMeta(it.status);
+                    statusControl = `
+                      <select onchange="setFeatureStatus('${it.id}', this.value)"
+                        class="px-2 py-0.5 rounded-full text-xs font-semibold border cursor-pointer max-w-full"
+                        style="color: var(${fMeta.colorVar}); background: color-mix(in srgb, var(${fMeta.colorVar}) 10%, var(--card)); border-color: color-mix(in srgb, var(${fMeta.colorVar}) 35%, var(--border));">
+                        ${getFeatureStatuses().map(st => `<option value="${st.id}" ${it.status === st.id ? 'selected' : ''}>${esc(st.short)}</option>`).join('')}
+                      </select>
+                    `;
+                  } else if (it.kind === 'task') {
+                    const tMeta = getTaskStatusMeta(it.status);
+                    statusControl = `
+                      <select onchange="setTaskStatus('${it.id}', '${it.featureId}', this.value)"
+                        class="px-2 py-0.5 rounded-full text-xs font-semibold border cursor-pointer"
+                        style="color: var(${tMeta.colorVar}); background: color-mix(in srgb, var(${tMeta.colorVar}) 10%, var(--card)); border-color: color-mix(in srgb, var(${tMeta.colorVar}) 35%, var(--border));">
+                        ${getTaskStatuses().map(st => `<option value="${st.id}" ${it.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
+                      </select>
+                    `;
+                  } else {
+                    statusControl = `
+                      <button type="button" onclick="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')"
+                        class="px-2.5 py-0.5 rounded-full text-xs font-semibold border transition"
+                        style="color: var(${it.done ? '--success' : '--muted-foreground'}); background: color-mix(in srgb, var(${it.done ? '--success' : '--muted-foreground'}) 10%, var(--card)); border-color: color-mix(in srgb, var(${it.done ? '--success' : '--muted-foreground'}) 35%, var(--border));">
+                        ${esc(it.done ? t('subDone') : t('subTodo'))}
+                      </button>
+                    `;
+                  }
+
+                  const editAction = it.kind === 'feature'
+                    ? `openFeatureModal('${it.id}')`
+                    : it.kind === 'task'
+                      ? `openTaskModal('${it.id}', '${it.featureId}')`
+                      : `openTaskModal('${it.taskId}', '${it.featureId}')`;
+
+                  const deleteAction = it.kind === 'feature'
+                    ? `deleteFeature('${it.id}')`
+                    : it.kind === 'task'
+                      ? `deleteTask('${it.id}', '${it.featureId}')`
+                      : `deleteSubtask('${it.taskId}', '${it.featureId}', '${it.id}')`;
+
+                  return `
+                    <tr class="hover:bg-[var(--content)]/40 transition">
+                      <td class="px-3.5 py-2.5 align-top">${kindBadge}</td>
+                      <td class="px-3.5 py-2.5 align-top">
+                        <div class="flex items-start gap-2">
+                          ${it.kind === 'subtask' ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')" class="mt-0.5 accent-[var(--primary)]" />` : ''}
+                          <div class="min-w-0">
+                            <div class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
+                            ${it.parentPath ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">↳ ${esc(it.parentPath)}</div>` : ''}
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-3.5 py-2.5 align-top text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">
+                        ${it.startDate || it.endDate ? `${formatDateShort(it.startDate)} – ${formatDateShort(it.endDate)}` : '—'}
+                      </td>
+                      <td class="px-3.5 py-2.5 align-top">${statusControl}</td>
+                      <td class="px-3.5 py-2.5 align-top text-[var(--muted-foreground)] max-w-xs">
+                        ${it.note ? `<div class="line-clamp-2 whitespace-pre-wrap break-words">${formatNoteHtml(it.note)}</div>` : '<span class="italic">—</span>'}
+                      </td>
+                      <td class="px-3.5 py-2.5 align-top text-right whitespace-nowrap">
+                        <button type="button" onclick="${editAction}" title="Chỉnh sửa" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                          <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <button type="button" onclick="${deleteAction}" title="Xóa" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+                          <svg class="w-3.5 h-3.5 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
@@ -926,8 +1487,10 @@
 
       if (state.viewMode === 'board') {
         main.innerHTML = proj.type === 'work' ? renderWorkBoard(proj) : renderInternalBoard(proj);
-      } else {
+      } else if (state.viewMode === 'timeline') {
         main.innerHTML = renderTimeline(proj);
+      } else {
+        main.innerHTML = renderList(proj);
       }
     }
 
@@ -1023,15 +1586,15 @@
 
     window.promptAddSubtask = function(taskId, featureId) {
       openModal(`
-        <h3 class="text-base font-semibold">Thêm Task con</h3>
+        <h3 class="text-base font-semibold">${esc(t('addSubtaskTitle'))}</h3>
         <form id="subtaskForm" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên task con *</label>
-            <input id="subTitleInput" type="text" required placeholder="Nhập nội dung task con..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('subtaskName'))}</label>
+            <input id="subTitleInput" type="text" required class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
-            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Thêm</button>
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(t('add'))}</button>
           </div>
         </form>
       `);
@@ -1091,22 +1654,22 @@
 
     function openNewProjectModal() {
       openModal(`
-        <h3 class="text-base font-semibold">Tạo Dự Án Mới</h3>
+        <h3 class="text-base font-semibold">${esc(t('createProjectTitle'))}</h3>
         <form id="projectForm" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên dự án *</label>
-            <input id="projNameInput" type="text" required placeholder="VD: App Mobile Khách Hàng" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('projectName'))}</label>
+            <input id="projNameInput" type="text" required class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Loại dự án (Type) *</label>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('projectType'))}</label>
             <select id="projTypeInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
-              <option value="work">Work — Có Feature (Đang chờ test, Test done, Cancelled) & Tasks</option>
-              <option value="internal">Internal — Chỉ gồm Task & Task con (Không có Feature)</option>
+              <option value="work">Work (Features & Tasks)</option>
+              <option value="internal">Internal (Tasks & Subtasks)</option>
             </select>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
-            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">Tạo dự án</button>
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(t('createProjectBtn'))}</button>
           </div>
         </form>
       `);
@@ -1133,39 +1696,39 @@
       const today = new Date().toISOString().slice(0, 10);
 
       openModal(`
-        <h3 class="text-base font-semibold">${feat ? 'Chỉnh sửa Feature' : 'Tạo Feature Mới'}</h3>
+        <h3 class="text-base font-semibold">${esc(feat ? t('editFeatureTitle') : t('createFeatureTitle'))}</h3>
         <form id="featureForm" class="space-y-3">
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên Feature *</label>
-            <input id="featNameInput" type="text" required value="${esc(feat?.name || '')}" placeholder="VD: Đăng nhập SSO Google" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('featureName'))}</label>
+            <input id="featNameInput" type="text" required value="${esc(feat?.name || '')}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Trạng thái Feature</label>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('featureStatus'))}</label>
             <select id="featStatusInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
-              ${FEATURE_STATUSES.map(s => `<option value="${s.id}" ${statusVal === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              ${getFeatureStatuses().map(s => `<option value="${s.id}" ${statusVal === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
             </select>
           </div>
           <div id="cancelReasonWrap" class="${statusVal === 'cancelled' ? '' : 'hidden'}">
-            <label class="block text-xs font-medium text-[var(--error)] mb-1">Lý do bị cancelled</label>
-            <input id="featCancelReasonInput" type="text" value="${esc(feat?.cancelReason || '')}" placeholder="VD: Dev không qua test mà release luôn..." class="w-full bg-[var(--content)] border border-[var(--error)]/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--error)]" />
+            <label class="block text-xs font-medium text-[var(--error)] mb-1">${esc(t('cancelReasonInput'))}</label>
+            <input id="featCancelReasonInput" type="text" value="${esc(feat?.cancelReason || '')}" class="w-full bg-[var(--content)] border border-[var(--error)]/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--error)]" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Start Date</label>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('startDate'))}</label>
               <input id="featStartInput" type="date" value="${esc(feat?.startDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">End Date</label>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('endDate'))}</label>
               <input id="featEndInput" type="date" value="${esc(feat?.endDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Mô tả</label>
-            <textarea id="featDescInput" rows="2" placeholder="Mô tả phạm vi feature..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(feat?.description || '')}</textarea>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('description'))}</label>
+            <textarea id="featDescInput" rows="2" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(feat?.description || '')}</textarea>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
-            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${feat ? 'Lưu thay đổi' : 'Tạo Feature'}</button>
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(feat ? t('saveChanges') : t('createFeatureBtn'))}</button>
           </div>
         </form>
       `);
@@ -1200,7 +1763,7 @@
     window.openTaskModal = function(taskId = null, featureId = null, defaultStatus = 'todo') {
       const proj = getActiveProject();
       if (proj.type === 'work' && proj.features.length === 0) {
-        alert('Dự án Work chưa có Feature nào. Hãy tạo ít nhất 1 Feature trước!');
+        alert('Please create at least 1 Feature first!');
         openFeatureModal();
         return;
       }
@@ -1211,11 +1774,11 @@
       const today = new Date().toISOString().slice(0, 10);
 
       openModal(`
-        <h3 class="text-base font-semibold">${task ? 'Chỉnh sửa Task' : 'Tạo Task Mới'}</h3>
+        <h3 class="text-base font-semibold">${esc(task ? t('editTaskTitle') : t('createTaskTitle'))}</h3>
         <form id="taskForm" class="space-y-3">
           ${proj.type === 'work' ? `
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Thuộc Feature *</label>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('belongsToFeature'))}</label>
               <select id="taskFeatureSelect" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
                 ${proj.features.map(f => {
                   const st = getFeatureStatusMeta(f.status);
@@ -1226,36 +1789,36 @@
           ` : ''}
 
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Tên Task *</label>
-            <input id="taskTitleInput" type="text" required value="${esc(task?.title || '')}" placeholder="Nhập tên task..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('taskName'))}</label>
+            <input id="taskTitleInput" type="text" required value="${esc(task?.title || '')}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Start Date</label>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('startDate'))}</label>
               <input id="taskStartInput" type="date" value="${esc(task?.startDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">End Date</label>
+              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('endDate'))}</label>
               <input id="taskEndInput" type="date" value="${esc(task?.endDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Trạng thái</label>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('colStatus'))}</label>
             <select id="taskStatusInput" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">
-              ${TASK_STATUSES.map(s => `<option value="${s.id}" ${(task?.status || defaultStatus) === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              ${getTaskStatuses().map(s => `<option value="${s.id}" ${(task?.status || defaultStatus) === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Note (Ghi chú của task)</label>
-            <textarea id="taskNoteInput" rows="3" placeholder="Nhập ghi chú chi tiết cho task..." class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(task?.note || '')}</textarea>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('noteInput'))}</label>
+            <textarea id="taskNoteInput" rows="3" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm">${esc(task?.note || '')}</textarea>
           </div>
 
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">Hủy</button>
-            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${task ? 'Lưu thay đổi' : 'Tạo Task'}</button>
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(task ? t('saveChanges') : t('createTaskBtn'))}</button>
           </div>
         </form>
       `);
@@ -1327,6 +1890,12 @@
       render();
     });
 
+    document.getElementById('viewListBtn').addEventListener('click', () => {
+      state.viewMode = 'list';
+      saveState();
+      render();
+    });
+
     document.getElementById('btnNewProject').addEventListener('click', openNewProjectModal);
     document.getElementById('btnNewFeature').addEventListener('click', () => openFeatureModal());
     document.getElementById('btnNewTask').addEventListener('click', () => openTaskModal());
@@ -1364,6 +1933,12 @@
       render();
     });
 
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      state.lang = e.target.value;
+      saveState();
+      render();
+    });
+
     document.getElementById('btnThemeToggle').addEventListener('click', () => {
       state.theme = (state.theme || 'light') === 'light' ? 'dark' : 'light';
       saveState();
@@ -1382,6 +1957,7 @@
     // GOOGLE SHEET SYNC
     // =========================================================================
     const DEFAULT_SHEET_ID = '1pIecqRSstOBF9eC1H9KSCCUk48484VuqZ3bziUa69gk';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxeqWB1UqntLFrvzRmwJlIsJZ-nH7ShtfV-GMWe3bSfCLySFPrDsJowQEaVg4LmLM7nOQ/exec';
 
     const APPS_SCRIPT_CODE = `// Dán vào Tiện ích mở rộng -> Apps Script trong Google Sheet
 function doGet() {
@@ -1501,9 +2077,10 @@ function doPost(e) {
 
     // Tự động đồng bộ từ Google Sheet khi tải trang (nếu đã cấu hình Apps Script URL)
     async function autoPullFromSheet() {
-      if (!state.appsScriptUrl) return;
+      const url = state.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
+      if (!url) return;
       try {
-        const res = await fetch(state.appsScriptUrl);
+        const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
         applySheetDataToState(data);
@@ -1515,7 +2092,7 @@ function doPost(e) {
     function openGoogleSheetModal() {
       const sheetId = state.sheetId || DEFAULT_SHEET_ID;
       const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
-      const webAppUrl = state.appsScriptUrl || '';
+      const webAppUrl = state.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
 
       openModal(`
         <div class="flex items-center justify-between gap-2">

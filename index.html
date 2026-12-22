@@ -7,41 +7,66 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .font-tech {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
     html[data-theme="light"] {
-      --background: #f4f6f9;
-      --content: #eef2f6;
+      --background: #edf1f2;
+      --content: #e3e9ec;
       --card: #ffffff;
-      --sidebar: #f8fafc;
-      --border: #e2e8f0;
-      --card-border: #cbd5e1;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --placeholder: #94a3b8;
-      --primary: #2563eb;
+      --sidebar: #f5f7f8;
+      --border: #cfd8dc;
+      --card-border: #bdc7cc;
+      --foreground: #2c3e50;
+      --muted-foreground: #5d6d7e;
+      --placeholder: #95a5a6;
+      --primary: #3498db;
       --primary-foreground: #ffffff;
-      --accent: #dbeafe;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
+      --accent: #9b59b6;
+      --success: #27ae60;
+      --warning: #e67e22;
+      --error: #e74c3c;
       color-scheme: light;
     }
     html[data-theme="dark"] {
-      --background: #0b0f17;
-      --content: #131a26;
-      --card: #161f2e;
-      --sidebar: #101722;
-      --border: #263245;
-      --card-border: #2f3e56;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --accent: #1e293b;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --background: #141225;
+      --content: #272245;
+      --card: #1f1b38;
+      --sidebar: #19162e;
+      --border: #362f5c;
+      --card-border: #433b70;
+      --foreground: #f3f1ff;
+      --muted-foreground: #b4add9;
+      --placeholder: #7b73a6;
+      --primary: #a78bfa;
+      --primary-foreground: #141225;
+      --accent: #c084fc;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #fb7185;
       color-scheme: dark;
+    }
+    .eris-header-line {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--primary) 65%, transparent) 55%, transparent 100%);
+    }
+    .eris-tab-active {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 26%, transparent) 0%, color-mix(in srgb, var(--card) 90%, transparent) 100%);
+      border-top: 2px solid var(--primary) !important;
+      color: var(--foreground) !important;
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .eris-tab-inactive {
+      border-top: 2px solid transparent;
+      color: var(--muted-foreground);
+    }
+    .eris-tab-inactive:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
     }
     .line-clamp-2 {
       display: -webkit-box;
@@ -63,25 +88,32 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 sm:px-6 py-3">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Project Selector -->
       <div class="flex flex-wrap items-center gap-3 min-w-0">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
-            PM
+        <div class="flex items-center gap-2.5">
+          <!-- ERIS Geometric Prism Emblem -->
+          <div class="w-9 h-9 rounded-full bg-[var(--content)] border border-[var(--primary)]/50 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2 21,9 12,15 3,9" fill="var(--primary)" fill-opacity="0.35" stroke="var(--primary)" stroke-width="1.5"/>
+              <polygon points="12,15 21,9 12,22" fill="var(--primary)" fill-opacity="0.7" stroke="var(--primary)" stroke-width="1.5"/>
+              <polygon points="12,15 3,9 12,22" fill="var(--accent)" fill-opacity="0.55" stroke="var(--primary)" stroke-width="1.5"/>
+            </svg>
           </div>
-          <h1 id="appTitle" class="text-base font-semibold tracking-tight whitespace-nowrap">Quản Lý Dự Án</h1>
+          <div>
+            <h1 id="appTitle" class="font-tech text-sm sm:text-base font-bold uppercase tracking-wider whitespace-nowrap">Quản Lý Dự Án</h1>
+          </div>
         </div>
 
         <div class="h-5 w-px bg-[var(--border)] hidden sm:block"></div>
 
         <!-- Project Dropdown + Type Badge -->
         <div class="flex items-center gap-2 min-w-0">
-          <select id="projectSelect" class="bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] text-sm rounded-lg px-3 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-[var(--primary)] max-w-[220px] truncate">
+          <select id="projectSelect" class="font-tech bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] text-xs sm:text-sm rounded-md px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--primary)] max-w-[220px] truncate">
           </select>
-          <span id="projectTypeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"></span>
-          <button id="btnNewProject" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap">
+          <span id="projectTypeBadge" class="font-tech text-xs font-semibold px-2.5 py-1 rounded-md whitespace-nowrap uppercase"></span>
+          <button id="btnNewProject" type="button" class="font-tech text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap">
             + Dự án mới
           </button>
         </div>
@@ -89,44 +121,45 @@
 
       <!-- Right Controls: Google Sheet, Language, Theme Toggle, View Switcher & Primary Actions -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnGoogleSheet" type="button" title="Kết nối & Đồng bộ Google Sheet" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--success)]/40 bg-[var(--success)]/10 hover:bg-[var(--success)]/20 text-[var(--success)] transition flex items-center gap-1.5 whitespace-nowrap">
-          📊 Google Sheet
+        <button id="btnGoogleSheet" type="button" title="Google Sheet" class="font-tech px-2.5 py-1.5 text-xs font-semibold rounded-md border border-[var(--success)]/40 bg-[var(--success)]/10 hover:bg-[var(--success)]/20 text-[var(--success)] transition flex items-center gap-1.5 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Sheet
         </button>
 
-        <select id="langSelect" title="Ngôn ngữ / Language / 语言" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
-          <option value="vi">🇻🇳 Tiếng Việt</option>
-          <option value="en">🇺🇸 English</option>
-          <option value="zh">🇨🇳 中文</option>
+        <select id="langSelect" title="Ngôn ngữ / Language / 语言" class="font-tech px-2 py-1.5 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
+          <option value="vi">VI</option>
+          <option value="en">EN</option>
+          <option value="zh">中文</option>
         </select>
 
-        <button id="btnThemeToggle" type="button" title="Chuyển giao diện Sáng / Tối" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--card)] text-[var(--foreground)] transition flex items-center gap-1.5 whitespace-nowrap">
-          ☀️ Light
+        <button id="btnThemeToggle" type="button" title="Theme" class="font-tech px-2.5 py-1.5 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]/50 text-[var(--foreground)] transition flex items-center gap-1.5 whitespace-nowrap">
         </button>
 
-        <!-- View Mode Toggle -->
-        <div class="inline-flex rounded-lg bg-[var(--content)] p-1 border border-[var(--border)]" role="tablist">
-          <button id="viewBoardBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+        <!-- View Mode Toggle (ERIS Gradient Tabs) -->
+        <div class="inline-flex rounded-md bg-[var(--sidebar)] border border-[var(--border)] overflow-hidden" role="tablist">
+          <button id="viewBoardBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/></svg>
             Board
           </button>
-          <button id="viewTimelineBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+          <button id="viewTimelineBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 border-l border-[var(--border)]">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="8" height="4" rx="1" fill="currentColor" opacity="0.3"/><rect x="10" y="10" width="9" height="4" rx="1" fill="currentColor" opacity="0.3"/></svg>
             Timeline
           </button>
-          <button id="viewListBtn" type="button" class="px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5">
+          <button id="viewListBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 border-l border-[var(--border)]">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             List
           </button>
         </div>
 
-        <button id="btnNewFeature" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)]/50 bg-[var(--primary)]/12 hover:bg-[var(--primary)]/20 text-[var(--primary)] shadow-xs transition whitespace-nowrap">
+        <button id="btnNewFeature" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold rounded-md border border-[var(--primary)]/50 bg-[var(--primary)]/12 hover:bg-[var(--primary)]/20 text-[var(--primary)] transition whitespace-nowrap">
           + Tạo Feature
         </button>
-        <button id="btnNewTask" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] shadow-sm hover:opacity-90 transition whitespace-nowrap">
+        <button id="btnNewTask" type="button" class="font-tech px-3 py-1.5 text-xs font-bold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] hover:opacity-90 transition whitespace-nowrap">
           + Tạo Task
         </button>
       </div>
     </div>
+    <div class="eris-header-line"></div>
   </header>
 
   <!-- Sub-toolbar: Search, Stats & Quick Controls -->
@@ -749,11 +782,11 @@
       const boardBtn = document.getElementById('viewBoardBtn');
       const timelineBtn = document.getElementById('viewTimelineBtn');
       const listBtn = document.getElementById('viewListBtn');
-      const activeCls = 'px-3 py-1 text-xs font-semibold rounded-md transition flex items-center gap-1.5 bg-[var(--card)] text-[var(--foreground)] shadow-xs border border-[var(--border)]';
-      const inactiveCls = 'px-3 py-1 text-xs font-medium rounded-md transition flex items-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      const activeCls = 'font-tech px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 eris-tab-active';
+      const inactiveCls = 'font-tech px-3 py-1.5 text-xs font-medium transition flex items-center gap-1.5 eris-tab-inactive';
       boardBtn.className = state.viewMode === 'board' ? activeCls : inactiveCls;
-      timelineBtn.className = state.viewMode === 'timeline' ? activeCls : inactiveCls;
-      listBtn.className = state.viewMode === 'list' ? activeCls : inactiveCls;
+      timelineBtn.className = (state.viewMode === 'timeline' ? activeCls : inactiveCls) + ' border-l border-[var(--border)]';
+      listBtn.className = (state.viewMode === 'list' ? activeCls : inactiveCls) + ' border-l border-[var(--border)]';
       boardBtn.lastChild.textContent = ' ' + t('board');
       timelineBtn.lastChild.textContent = ' ' + t('timeline');
       listBtn.lastChild.textContent = ' ' + t('list');
@@ -1471,11 +1504,13 @@
     // MAIN RENDER
     // =========================================================================
     function applyTheme() {
-      const theme = state.theme || 'light';
+      const theme = state.theme || 'dark';
       document.documentElement.setAttribute('data-theme', theme);
       const btn = document.getElementById('btnThemeToggle');
       if (btn) {
-        btn.textContent = theme === 'light' ? '☀️ Light' : '🌙 Dark';
+        btn.innerHTML = theme === 'light'
+          ? '<svg class="w-3.5 h-3.5 text-[var(--warning)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>LIGHT</span>'
+          : '<svg class="w-3.5 h-3.5 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>ERIS</span>';
       }
     }
 

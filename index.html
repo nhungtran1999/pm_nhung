@@ -18,85 +18,60 @@
       letter-spacing: 0.02em;
     }
     html[data-theme="light"] {
-      --background: #edf1f2;
-      --content: #e3e9ec;
-      --card: #ffffff;
-      --sidebar: #f5f7f8;
-      --border: #cfd8dc;
-      --card-border: #bdc7cc;
-      --foreground: #2c3e50;
-      --muted-foreground: #5d6d7e;
-      --placeholder: #95a5a6;
-      --primary: #3498db;
-      --primary-foreground: #ffffff;
-      --accent: #9b59b6;
-      --success: #3d9970;
-      --warning: #c87f3c;
-      --error: #c95954;
-      --task-bg: #f3eeff;
-      --task-border: #d9ccff;
+      --bg: #F2F4F8; --bar: #FFFFFF; --surface: #FFFFFF; --raised: #F5F7FB;
+      --border: #DDE2EB; --line: #C3CBD9; --text: #1B2130; --muted: #566074;
+      --accent: #3F56C9; --on-accent: #FFFFFF; --tint: #E6EAFC;
+      --wait: #855300; --wait-bg: #FDF0D6; --done: #1B6B47; --done-bg: #DDF3E7;
+      --err: #C83A3A; --err-bg: #FCE8E8;
+
+      --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
+      --task-bg: var(--raised); --task-border: var(--border); --content: var(--raised);
+      --card-border: var(--border); --foreground: var(--text); --muted-foreground: var(--muted);
+      --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
+      --success: var(--done); --warning: var(--wait); --error: var(--err);
       color-scheme: light;
     }
     html[data-theme="dark"] {
-      --background: #0B1220;
-      --sidebar: #0E1729;
-      --card: #111D30;
-      --task-bg: #1C2A40;
-      --task-border: #2B3B52;
-      --content: #263750;
-      --border: #334155;
-      --card-border: #334155;
-      --foreground: #E2E8F0;
-      --muted-foreground: #94A3B8;
-      --placeholder: #64748B;
-      --primary: #60A5FA;
-      --primary-foreground: #0B1220;
-      --accent: #A78BFA;
-      --success: #34D399;
-      --warning: #FBBF24;
-      --error: #F87171;
+      --bg: #0F1219; --bar: #141822; --surface: #181D28; --raised: #202634;
+      --border: #2B3242; --line: #3A4356; --text: #E9ECF3; --muted: #A0A9BA;
+      --accent: #93A8FF; --on-accent: #10162B; --tint: #262F4D;
+      --wait: #F2BC66; --wait-bg: #352B1B; --done: #74D3A2; --done-bg: #19322A;
+      --err: #F87171; --err-bg: #351D22;
+
+      --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
+      --task-bg: var(--raised); --task-border: var(--border); --content: var(--raised);
+      --card-border: var(--border); --foreground: var(--text); --muted-foreground: var(--muted);
+      --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
+      --success: var(--done); --warning: var(--wait); --error: var(--err);
       color-scheme: dark;
     }
     html[data-theme="started"] {
-      --background: #e2dfd7;
-      --content: #e9e6de;
-      --card: #f0ede6;
-      --sidebar: #dad6cc;
-      --border: #b5aea1;
-      --card-border: #9e9688;
-      --foreground: #1a2129;
-      --muted-foreground: #434d59;
-      --placeholder: #646f7d;
-      --primary: #1b5a94;
-      --primary-foreground: #f7f5f0;
-      --accent: #b55a18;
-      --success: #1d6b4c;
-      --warning: #945610;
-      --error: #a33333;
-      --task-bg: #e8e3f2;
-      --task-border: #b8aecb;
+      --bg: #E2DFD7; --bar: #DAD6CC; --surface: #F0EDE6; --raised: #E7E3DA;
+      --border: #B5AEA1; --line: #9E9688; --text: #1A2129; --muted: #434D59;
+      --accent: #1B5A94; --on-accent: #F7F5F0; --tint: #D6E1EC;
+      --wait: #855300; --wait-bg: #EDE1C5; --done: #1D6B4C; --done-bg: #CFE5DA;
+      --err: #A33333; --err-bg: #EED5D5;
+
+      --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
+      --task-bg: var(--raised); --task-border: var(--border); --content: var(--raised);
+      --card-border: var(--border); --foreground: var(--text); --muted-foreground: var(--muted);
+      --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
+      --success: var(--done); --warning: var(--wait); --error: var(--err);
       color-scheme: light;
     }
     html[data-theme="started"] body {
       font-weight: 500;
     }
-    .eris-header-line {
-      height: 1px;
-      background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--primary) 65%, transparent) 55%, transparent 100%);
-    }
     .eris-tab-active {
-      background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 26%, transparent) 0%, color-mix(in srgb, var(--card) 90%, transparent) 100%);
-      border-top: 2px solid var(--primary) !important;
-      color: var(--foreground) !important;
-      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 30%, transparent);
+      background: var(--tint);
+      color: var(--accent) !important;
     }
     .eris-tab-inactive {
-      border-top: 2px solid transparent;
-      color: var(--muted-foreground);
+      background: transparent;
+      color: var(--muted);
     }
     .eris-tab-inactive:hover {
-      color: var(--foreground);
-      background: color-mix(in srgb, var(--primary) 8%, transparent);
+      color: var(--text);
     }
     .line-clamp-2 {
       display: -webkit-box;
@@ -118,32 +93,30 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-[var(--bar)] border-b border-[var(--border)]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Project Selector -->
       <div class="flex flex-wrap items-center gap-3 min-w-0">
         <div class="flex items-center gap-2.5">
-          <!-- ERIS Geometric Prism Emblem -->
-          <div class="w-9 h-9 rounded-full bg-[var(--content)] border border-[var(--primary)]/50 flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Prism Emblem -->
+          <div class="w-9 h-9 rounded-xl bg-[var(--tint)] flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <polygon points="12,2 21,9 12,15 3,9" fill="var(--primary)" fill-opacity="0.35" stroke="var(--primary)" stroke-width="1.5"/>
-              <polygon points="12,15 21,9 12,22" fill="var(--primary)" fill-opacity="0.7" stroke="var(--primary)" stroke-width="1.5"/>
-              <polygon points="12,15 3,9 12,22" fill="var(--accent)" fill-opacity="0.55" stroke="var(--primary)" stroke-width="1.5"/>
+              <polygon points="12,2 21,9 12,15 3,9" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="1.6"/>
+              <polygon points="12,15 21,9 12,22" fill="var(--accent)" fill-opacity="0.45" stroke="var(--accent)" stroke-width="1.6"/>
+              <polygon points="12,15 3,9 12,22" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1.6"/>
             </svg>
           </div>
           <div>
-            <h1 id="appTitle" class="font-tech text-sm sm:text-base font-bold uppercase tracking-wider whitespace-nowrap">Quản Lý Dự Án</h1>
+            <h1 id="appTitle" class="font-tech text-sm sm:text-base font-bold uppercase tracking-wide whitespace-nowrap text-[var(--text)]">Quản Lý Dự Án</h1>
           </div>
         </div>
 
-        <div class="h-5 w-px bg-[var(--border)] hidden sm:block"></div>
-
         <!-- Project Dropdown + Type Badge -->
         <div class="flex items-center gap-2 min-w-0">
-          <select id="projectSelect" class="font-tech bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] text-xs sm:text-sm rounded-md px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--primary)] max-w-[220px] truncate">
+          <select id="projectSelect" class="font-tech bg-[var(--raised)] border border-[var(--border)] text-[var(--text)] text-xs sm:text-sm rounded-xl px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--accent)] max-w-[220px] truncate">
           </select>
-          <span id="projectTypeBadge" class="font-tech text-xs font-semibold px-2.5 py-1 rounded-md whitespace-nowrap uppercase"></span>
-          <button id="btnNewProject" type="button" class="font-tech text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)]/60 hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition whitespace-nowrap">
+          <span id="projectTypeBadge" class="font-tech text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"></span>
+          <button id="btnNewProject" type="button" class="font-tech text-xs font-semibold px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text)] transition whitespace-nowrap">
             + Dự án mới
           </button>
         </div>
@@ -151,45 +124,44 @@
 
       <!-- Right Controls: Google Sheet, Language, Theme Toggle, View Switcher & Primary Actions -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnGoogleSheet" type="button" title="Google Sheet" class="font-tech px-2.5 py-1.5 text-xs font-semibold rounded-md border border-[var(--success)]/40 bg-[var(--success)]/10 hover:bg-[var(--success)]/20 text-[var(--success)] transition flex items-center gap-1.5 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <button id="btnGoogleSheet" type="button" title="Google Sheet" class="font-tech px-3 py-1.5 text-xs font-semibold rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-[var(--done)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
           Sheet
         </button>
 
-        <select id="langSelect" title="Ngôn ngữ / Language / 语言" class="font-tech px-2 py-1.5 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
+        <select id="langSelect" title="Ngôn ngữ / Language / 语言" class="font-tech px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] cursor-pointer">
           <option value="vi">VI</option>
           <option value="en">EN</option>
           <option value="zh">中文</option>
         </select>
 
-        <button id="btnThemeToggle" type="button" title="Theme" class="font-tech px-2.5 py-1.5 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]/50 text-[var(--foreground)] transition flex items-center gap-1.5 whitespace-nowrap">
+        <button id="btnThemeToggle" type="button" title="Theme" class="font-tech px-3 py-1.5 text-xs font-semibold rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text)] transition flex items-center gap-1.5 whitespace-nowrap">
         </button>
 
-        <!-- View Mode Toggle (ERIS Gradient Tabs) -->
-        <div class="inline-flex rounded-md bg-[var(--sidebar)] border border-[var(--border)] overflow-hidden" role="tablist">
-          <button id="viewBoardBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5">
+        <!-- View Mode Toggle -->
+        <div class="inline-flex rounded-xl bg-[var(--raised)] p-1 border border-[var(--border)] gap-0.5" role="tablist">
+          <button id="viewBoardBtn" type="button" class="font-tech px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/></svg>
             Board
           </button>
-          <button id="viewTimelineBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 border-l border-[var(--border)]">
+          <button id="viewTimelineBtn" type="button" class="font-tech px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><rect x="6" y="4" width="8" height="4" rx="1" fill="currentColor" opacity="0.3"/><rect x="10" y="10" width="9" height="4" rx="1" fill="currentColor" opacity="0.3"/></svg>
             Timeline
           </button>
-          <button id="viewListBtn" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold transition flex items-center gap-1.5 border-l border-[var(--border)]">
+          <button id="viewListBtn" type="button" class="font-tech px-3 py-1 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             List
           </button>
         </div>
 
-        <button id="btnNewFeature" type="button" class="font-tech px-3 py-1.5 text-xs font-semibold rounded-md border border-[var(--primary)]/50 bg-[var(--primary)]/12 hover:bg-[var(--primary)]/20 text-[var(--primary)] transition whitespace-nowrap">
+        <button id="btnNewFeature" type="button" class="font-tech px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--text)] transition whitespace-nowrap">
           + Tạo Feature
         </button>
-        <button id="btnNewTask" type="button" class="font-tech px-3 py-1.5 text-xs font-bold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] hover:opacity-90 transition whitespace-nowrap">
+        <button id="btnNewTask" type="button" class="font-tech px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[var(--accent)] text-[var(--on-accent)] hover:opacity-90 transition whitespace-nowrap">
           + Tạo Task
         </button>
       </div>
     </div>
-    <div class="eris-header-line"></div>
   </header>
 
   <!-- Sub-toolbar: Search, Stats & Quick Controls -->
@@ -802,21 +774,21 @@
       const badge = document.getElementById('projectTypeBadge');
       if (proj.type === 'work') {
         badge.textContent = 'Type: Work';
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--raised)] text-[var(--muted)] border border-[var(--border)]';
       } else {
         badge.textContent = 'Type: Internal';
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--accent)]/20 text-[var(--foreground)] border border-[var(--border)]';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap bg-[var(--raised)] text-[var(--muted)] border border-[var(--border)]';
       }
 
       // View mode buttons
       const boardBtn = document.getElementById('viewBoardBtn');
       const timelineBtn = document.getElementById('viewTimelineBtn');
       const listBtn = document.getElementById('viewListBtn');
-      const activeCls = 'font-tech px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 eris-tab-active';
-      const inactiveCls = 'font-tech px-3 py-1.5 text-xs font-medium transition flex items-center gap-1.5 eris-tab-inactive';
+      const activeCls = 'font-tech px-3 py-1 text-xs font-bold rounded-lg transition flex items-center gap-1.5 eris-tab-active';
+      const inactiveCls = 'font-tech px-3 py-1 text-xs font-medium rounded-lg transition flex items-center gap-1.5 eris-tab-inactive';
       boardBtn.className = state.viewMode === 'board' ? activeCls : inactiveCls;
-      timelineBtn.className = (state.viewMode === 'timeline' ? activeCls : inactiveCls) + ' border-l border-[var(--border)]';
-      listBtn.className = (state.viewMode === 'list' ? activeCls : inactiveCls) + ' border-l border-[var(--border)]';
+      timelineBtn.className = state.viewMode === 'timeline' ? activeCls : inactiveCls;
+      listBtn.className = state.viewMode === 'list' ? activeCls : inactiveCls;
       boardBtn.lastChild.textContent = ' ' + t('board');
       timelineBtn.lastChild.textContent = ' ' + t('timeline');
       listBtn.lastChild.textContent = ' ' + t('list');
@@ -866,40 +838,34 @@
 
       return `
         <div draggable="true" ondragstart="onDragStartTask(event, '${task.id}', '${featureId || ''}')" ondragend="onDragEnd(event)"
-          class="rounded-lg bg-[var(--task-bg)] p-2.5 space-y-2 transition cursor-grab active:cursor-grabbing"
-          style="border: 1px solid color-mix(in srgb, var(--task-border) 50%, transparent);">
-          <!-- Task Header Row: Tên + Expand/Collapse + Actions -->
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-1.5 min-w-0 flex-1">
-              <button type="button" onclick="toggleTaskExpand('${task.id}')" class="mt-0.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0" title="Mở rộng / Thu gọn">
+          class="rounded-xl bg-[var(--raised)] px-3.5 py-2.5 space-y-2.5 transition cursor-grab active:cursor-grabbing">
+          <!-- Task Header Row: Tên + Ngày + Dropdown Trạng thái + Actions -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0 flex-1">
+              <button type="button" onclick="toggleTaskExpand('${task.id}')" class="text-[var(--muted)] hover:text-[var(--text)] transition shrink-0" title="Mở rộng / Thu gọn">
                 ${isExpanded
                   ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
                   : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
                 }
               </button>
-              <div class="min-w-0 flex-1">
-                <button type="button" onclick="toggleTaskExpand('${task.id}')" class="text-left text-sm font-semibold text-[var(--foreground)] leading-snug break-words hover:text-[var(--primary)] transition w-full">
-                  ${esc(task.title)}
-                </button>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-[var(--muted-foreground)] tabular-nums">
-                  <span class="inline-flex items-center gap-1 whitespace-nowrap">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                    ${formatDateShort(task.startDate)} – ${formatDateShort(task.endDate)}
-                  </span>
-                  <select onchange="setTaskStatus('${task.id}', '${featureId || ''}', this.value)" title="Đổi nhanh trạng thái task"
-                    class="px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-                    style="color: var(${statusMeta.colorVar}); background: color-mix(in srgb, var(${statusMeta.colorVar}) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(${statusMeta.colorVar}) 30%, transparent);">
-                    ${getTaskStatuses().map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
-                  </select>
-                </div>
-              </div>
+              <button type="button" onclick="toggleTaskExpand('${task.id}')" class="text-left text-sm font-semibold text-[var(--text)] leading-snug break-words hover:text-[var(--accent)] transition">
+                ${esc(task.title)}
+              </button>
+              <span class="text-xs text-[var(--muted)] tabular-nums whitespace-nowrap">
+                ${formatDateShort(task.startDate)} – ${formatDateShort(task.endDate)}
+              </span>
+              <select onchange="setTaskStatus('${task.id}', '${featureId || ''}', this.value)" title="Đổi nhanh trạng thái task"
+                class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--surface)] border border-[var(--border)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                style="color: var(${task.status === 'todo' ? '--text' : statusMeta.colorVar});">
+                ${getTaskStatuses().map(st => `<option value="${st.id}" ${task.status === st.id ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
+              </select>
             </div>
 
-            <div class="flex items-center gap-0.5 shrink-0">
-              <button type="button" onclick="openTaskModal('${task.id}', '${featureId || ''}')" title="Edit" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openTaskModal('${task.id}', '${featureId || ''}')" title="Edit" class="p-1.5 rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)] transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button type="button" onclick="deleteTask('${task.id}', '${featureId || ''}')" title="Delete" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition">
+              <button type="button" onclick="deleteTask('${task.id}', '${featureId || ''}')" title="Delete" class="p-1.5 rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--err)] transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
             </div>
@@ -907,39 +873,38 @@
 
           <!-- Expanded Task Info: Note + Subtasks Collapse Button -->
           ${isExpanded ? `
-            <div class="pl-5 pt-1 space-y-2">
+            <div class="pl-6 space-y-2.5">
               <!-- Note của task -->
-              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-md p-2.5">
-                <div class="font-semibold text-[var(--foreground)] mb-1">${esc(t('noteLabel'))}</div>
+              <div class="text-xs text-[var(--muted)] bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3">
+                <div class="font-bold text-[var(--text)] mb-1">${esc(t('noteLabel'))}</div>
                 <div class="whitespace-pre-wrap break-words leading-relaxed">${task.note ? formatNoteHtml(task.note) : `<span class="italic">${esc(t('noNote'))}</span>`}</div>
               </div>
 
               <!-- Nút Collapse các task con (nếu có) + Thêm task con -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 ${subs.length > 0 ? `
-                  <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md transition hover:opacity-90"
-                    style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 15%, var(--content)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
+                  <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg transition hover:opacity-90"
+                    style="background: var(${doneSubs === subs.length ? '--done-bg' : '--wait-bg'}); color: var(${doneSubs === subs.length ? '--done' : '--wait'});">
                     <span>${esc(isSubExpanded ? t('hideSubtasks') : t('showSubtasks'))} (${doneSubs}/${subs.length})</span>
                     <svg class="w-3.5 h-3.5 transition-transform ${isSubExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                ` : `<span class="text-xs text-[var(--muted-foreground)]">${esc(t('noSubtasks'))}</span>`}
+                ` : `<span class="text-xs text-[var(--muted)]">${esc(t('noSubtasks'))}</span>`}
 
-                <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition hover:opacity-90"
-                  style="background: color-mix(in srgb, var(--primary) 16%, var(--content)); color: var(--primary);">
+                <button type="button" onclick="promptAddSubtask('${task.id}', '${featureId || ''}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--tint)] text-[var(--accent)] hover:opacity-90 transition">
                   ${esc(t('addSubtask'))}
                 </button>
               </div>
 
               <!-- Subtasks List -->
               ${subs.length > 0 && isSubExpanded ? `
-                <div class="space-y-1.5 pt-0.5">
+                <div class="space-y-1.5">
                   ${subs.map(sub => `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-[var(--content)] px-2.5 py-1.5 rounded-md">
+                    <div class="flex items-center justify-between gap-2 text-xs bg-[var(--surface)] border border-[var(--border)] px-3 py-2 rounded-lg">
                       <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
-                        <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--primary)] rounded" />
-                        <span class="${sub.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} break-words">${esc(sub.title)}</span>
+                        <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--accent)] rounded" />
+                        <span class="${sub.done ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'} break-words">${esc(sub.title)}</span>
                       </label>
-                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted-foreground)] hover:text-[var(--error)] px-1 transition">
+                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted)] hover:text-[var(--err)] px-1 transition">
                         ×
                       </button>
                     </div>
@@ -949,15 +914,17 @@
             </div>
           ` : `
             <!-- Collapsed preview: still show Note snippet & Subtask collapse pill if any -->
-            <div class="pl-6 flex flex-wrap items-center justify-between gap-2">
-              ${task.note ? `<p class="text-xs text-[var(--muted-foreground)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
-              ${subs.length > 0 ? `
-                <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-md border shrink-0 transition hover:opacity-90"
-                  style="background: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 14%, var(--card)); border-color: color-mix(in srgb, var(${doneSubs === subs.length ? '--success' : '--warning'}) 45%, var(--border)); color: var(${doneSubs === subs.length ? '--success' : '--warning'});">
-                  ${esc(t('subtaskLabel'))} ${doneSubs}/${subs.length}
-                </button>
-              ` : ''}
-            </div>
+            ${(task.note || subs.length > 0) ? `
+              <div class="pl-6 flex flex-wrap items-center justify-between gap-2">
+                ${task.note ? `<p class="text-xs text-[var(--muted)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
+                ${subs.length > 0 ? `
+                  <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg shrink-0 transition hover:opacity-90"
+                    style="background: var(${doneSubs === subs.length ? '--done-bg' : '--wait-bg'}); color: var(${doneSubs === subs.length ? '--done' : '--wait'});">
+                    ${esc(t('subtaskLabel'))} ${doneSubs}/${subs.length}
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
           `}
         </div>
       `;
@@ -968,7 +935,7 @@
     // =========================================================================
     function renderWorkBoard(proj) {
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           ${getFeatureStatuses().map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
@@ -977,34 +944,34 @@
             });
 
             const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`work_${col.id}`]);
+            const pillBgVar = col.id === 'waiting_test' ? '--wait-bg' : col.id === 'test_done' ? '--done-bg' : '--err-bg';
 
             return `
               <section ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
-                class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
-                <!-- Column Header (Click to collapse/expand) -->
+                class="flex flex-col min-w-0 space-y-3 rounded-2xl transition">
+                <!-- Clean Minimal Column Header -->
                 <button type="button" onclick="toggleColumnCollapse('work_${col.id}')"
-                  class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition hover:opacity-90"
-                  style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); ${isColCollapsed ? '' : `border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);`}">
+                  class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
                   <div class="flex items-center gap-2 min-w-0">
-                    <svg class="w-3.5 h-3.5 shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" style="color: var(${col.colorVar});" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
-                    <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                    <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
+                      ${features.length}
+                    </span>
                   </div>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
-                    ${features.length}
-                  </span>
+                  <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
 
                 <!-- Feature Cards -->
                 ${!isColCollapsed ? `
-                  <div class="p-2.5 space-y-2.5">
+                  <div class="space-y-3">
                     ${features.length === 0 ? `
-                      <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                      <div class="text-xs text-[var(--muted)] text-center py-6 bg-[var(--surface)] border border-dashed border-[var(--border)] rounded-2xl">
                         ${esc(t('dropFeatureHint'))}
                       </div>
                     ` : features.map(feat => renderFeatureCard(feat)).join('')}
 
-                    <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                    <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
                       ${esc(t('addFeatureInto'))} "${esc(col.short)}"
                     </button>
                   </div>
@@ -1021,68 +988,55 @@
       const tasks = (feat.tasks || []).filter(taskMatches);
       const totalTasks = (feat.tasks || []).length;
       const doneTasks = (feat.tasks || []).filter(t => t.status === 'done').length;
-      const statusMeta = getFeatureStatusMeta(feat.status);
       const hasCancelBanner = feat.status === 'cancelled' && !!feat.cancelReason;
-      const showBody = isExpanded || hasCancelBanner;
 
       return `
         <div draggable="true" ondragstart="onDragStartFeature(event, '${feat.id}')" ondragend="onDragEnd(event)"
           ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskOntoFeature(event, '${feat.id}')"
-          class="rounded-lg overflow-hidden cursor-grab active:cursor-grabbing transition"
-          style="background: var(--card); border: 1px solid color-mix(in srgb, var(--border) 55%, transparent); border-left: 3px solid var(${statusMeta.colorVar});">
+          class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 space-y-3 cursor-grab active:cursor-grabbing transition">
           <!-- Feature Header -->
-          <div class="px-3 py-2 flex items-start justify-between gap-2" style="background: color-mix(in srgb, var(${statusMeta.colorVar}) 5%, var(--card));">
-            <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-start gap-1.5 text-left min-w-0 flex-1 group">
-              <span class="mt-0.5 text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] transition shrink-0">
-                ${isExpanded
-                  ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-                  : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>'
-                }
-              </span>
+          <div class="flex items-start justify-between gap-2">
+            <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-start gap-2 text-left min-w-0 flex-1 group">
               <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug break-words">${esc(feat.name)}</h3>
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs text-[var(--muted-foreground)] tabular-nums">
+                <h3 class="text-sm sm:text-[15px] font-bold text-[var(--text)] leading-snug break-words group-hover:text-[var(--accent)] transition">${esc(feat.name)}</h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-[var(--muted)] tabular-nums">
                   <span class="whitespace-nowrap">${formatDateShort(feat.startDate)} – ${formatDateShort(feat.endDate)}</span>
-                  <span class="whitespace-nowrap font-semibold text-[var(--foreground)]">• ${doneTasks}/${totalTasks} tasks</span>
+                  <span class="whitespace-nowrap font-semibold text-[var(--text)]">· ${doneTasks}/${totalTasks} tasks</span>
                 </div>
               </div>
             </button>
 
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Add task" class="px-2 py-0.5 text-xs font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">
+              <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Add task" class="px-3 py-1 text-xs font-semibold rounded-lg bg-[var(--tint)] text-[var(--accent)] hover:opacity-90 transition whitespace-nowrap">
                 + Task
               </button>
-              <button type="button" onclick="openFeatureModal('${feat.id}')" title="Edit" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <button type="button" onclick="openFeatureModal('${feat.id}')" title="Edit" class="p-1.5 rounded-lg hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button type="button" onclick="deleteFeature('${feat.id}')" title="Delete" class="p-1 rounded hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--error)]">
+              <button type="button" onclick="deleteFeature('${feat.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--err)] transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
               </button>
             </div>
           </div>
 
-          ${showBody ? `
-            <div class="p-2.5 space-y-2 bg-[var(--card)]">
-              <!-- Cancellation Reason Banner (always visible if cancelled) -->
-              ${hasCancelBanner ? `
-                <div class="text-xs rounded-md px-2.5 py-1.5 bg-[var(--card)] border border-[var(--error)]/30 text-[var(--error)] whitespace-pre-wrap break-words">
-                  <span class="font-semibold">${esc(t('cancelReasonLabel'))}</span> ${esc(feat.cancelReason)}
-                </div>
-              ` : ''}
+          <!-- Cancellation Reason Banner (always visible if cancelled) -->
+          ${hasCancelBanner ? `
+            <div class="text-xs rounded-xl px-3 py-2 whitespace-pre-wrap break-words" style="background: var(--err-bg); color: var(--err);">
+              <span class="font-bold">${esc(t('cancelReasonLabel'))}</span> ${esc(feat.cancelReason)}
+            </div>
+          ` : ''}
 
-              <!-- Expanded Feature Body: Description & Nested Tasks -->
-              ${isExpanded ? `
-                <div class="space-y-2">
-                  ${feat.description ? `<div class="text-xs text-[var(--muted-foreground)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(feat.description)}</div>` : ''}
+          <!-- Expanded Feature Body: Description & Nested Tasks -->
+          ${isExpanded ? `
+            <div class="space-y-2.5">
+              ${feat.description ? `<div class="text-xs text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(feat.description)}</div>` : ''}
 
-                  <!-- Tasks inside Feature -->
-                  <div class="space-y-1.5">
-                    ${tasks.length === 0 ? `
-                      <div class="text-xs text-[var(--muted-foreground)] italic py-1">${esc(t('noTasksInFeature'))}</div>
-                    ` : tasks.map(t => renderTaskCard(t, feat.id)).join('')}
-                  </div>
-                </div>
-              ` : ''}
+              <!-- Tasks inside Feature -->
+              <div class="space-y-2">
+                ${tasks.length === 0 ? `
+                  <div class="text-xs text-[var(--muted)] italic py-1">${esc(t('noTasksInFeature'))}</div>
+                ` : tasks.map(t => renderTaskCard(t, feat.id)).join('')}
+              </div>
             </div>
           ` : ''}
         </div>
@@ -1094,34 +1048,34 @@
     // =========================================================================
     function renderInternalBoard(proj) {
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           ${getTaskStatuses().map(col => {
             const tasks = (proj.tasks || []).filter(t => t.status === col.id && taskMatches(t));
             const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`internal_${col.id}`]);
+            const pillBgVar = col.id === 'done' ? '--done-bg' : col.id === 'in_progress' ? '--tint' : '--raised';
             return `
               <section ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
-                class="rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col min-w-0 overflow-hidden transition">
+                class="flex flex-col min-w-0 space-y-3 rounded-2xl transition">
                 <button type="button" onclick="toggleColumnCollapse('internal_${col.id}')"
-                  class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition hover:opacity-90"
-                  style="background: color-mix(in srgb, var(${col.colorVar}) 10%, var(--card)); ${isColCollapsed ? '' : `border-bottom: 2px solid color-mix(in srgb, var(${col.colorVar}) 75%, transparent);`}">
+                  class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
                   <div class="flex items-center gap-2 min-w-0">
-                    <svg class="w-3.5 h-3.5 shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" style="color: var(${col.colorVar});" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
-                    <h2 class="text-sm font-bold truncate" style="color: var(${col.colorVar});">${esc(col.label)}</h2>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                    <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
+                      ${tasks.length}
+                    </span>
                   </div>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: color-mix(in srgb, var(${col.colorVar}) 14%, var(--card)); color: var(${col.colorVar});">
-                    ${tasks.length}
-                  </span>
+                  <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 ${!isColCollapsed ? `
-                  <div class="p-2.5 space-y-2.5">
+                  <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3 space-y-2.5">
                     ${tasks.length === 0 ? `
-                      <div class="text-xs text-[var(--muted-foreground)] text-center py-5 border border-dashed border-[var(--border)] rounded-lg">
+                      <div class="text-xs text-[var(--muted)] text-center py-6 border border-dashed border-[var(--border)] rounded-xl">
                         ${esc(t('dropTaskHint'))}
                       </div>
                     ` : tasks.map(t => renderTaskCard(t, null)).join('')}
 
-                    <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-1.5 text-xs font-semibold rounded-lg border transition hover:opacity-90" style="background: color-mix(in srgb, var(${col.colorVar}) 7%, var(--card)); border-color: color-mix(in srgb, var(${col.colorVar}) 35%, var(--border)); color: var(${col.colorVar});">
+                    <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
                       ${esc(t('addTaskInto'))} "${esc(col.label)}"
                     </button>
                   </div>

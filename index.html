@@ -57,6 +57,29 @@
       --task-border: #3a3061;
       color-scheme: dark;
     }
+    html[data-theme="started"] {
+      --background: #e2dfd7;
+      --content: #e9e6de;
+      --card: #f0ede6;
+      --sidebar: #dad6cc;
+      --border: #b5aea1;
+      --card-border: #9e9688;
+      --foreground: #1a2129;
+      --muted-foreground: #434d59;
+      --placeholder: #646f7d;
+      --primary: #1b5a94;
+      --primary-foreground: #f7f5f0;
+      --accent: #b55a18;
+      --success: #1d6b4c;
+      --warning: #945610;
+      --error: #a33333;
+      --task-bg: #e8e3f2;
+      --task-border: #b8aecb;
+      color-scheme: light;
+    }
+    html[data-theme="started"] body {
+      font-weight: 500;
+    }
     .eris-header-line {
       height: 1px;
       background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--primary) 65%, transparent) 55%, transparent 100%);
@@ -1529,9 +1552,13 @@
       document.documentElement.setAttribute('data-theme', theme);
       const btn = document.getElementById('btnThemeToggle');
       if (btn) {
-        btn.innerHTML = theme === 'light'
-          ? '<svg class="w-3.5 h-3.5 text-[var(--warning)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Light</span>'
-          : '<svg class="w-3.5 h-3.5 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Dark</span>';
+        if (theme === 'light') {
+          btn.innerHTML = '<svg class="w-3.5 h-3.5 text-[var(--warning)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span>Light</span>';
+        } else if (theme === 'started') {
+          btn.innerHTML = '<svg class="w-3.5 h-3.5 text-[var(--success)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Started</span>';
+        } else {
+          btn.innerHTML = '<svg class="w-3.5 h-3.5 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Dark</span>';
+        }
       }
     }
 
@@ -2041,7 +2068,9 @@
     });
 
     document.getElementById('btnThemeToggle').addEventListener('click', () => {
-      state.theme = (state.theme || 'light') === 'light' ? 'dark' : 'light';
+      const order = ['dark', 'light', 'started'];
+      const cur = state.theme || 'dark';
+      state.theme = order[(order.indexOf(cur) + 1) % order.length];
       saveState();
       render();
     });

@@ -7,7 +7,7 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
     body, input, select, textarea, button {
@@ -58,6 +58,14 @@
       --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
       --success: var(--done); --warning: var(--wait); --error: var(--err);
       color-scheme: light;
+    }
+    html[data-theme="started"] body,
+    html[data-theme="started"] input,
+    html[data-theme="started"] select,
+    html[data-theme="started"] textarea,
+    html[data-theme="started"] button,
+    html[data-theme="started"] .font-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     }
     html[data-theme="started"] body {
       font-weight: 500;

@@ -1966,22 +1966,48 @@
 
     document.getElementById('btnExpandAll').addEventListener('click', () => {
       const proj = getActiveProject();
-      state.collapsedColumns = {};
-      state.expandedFeatures = state.expandedFeatures || {};
-      state.expandedTasks = state.expandedTasks || {};
-      state.expandedSubtasks = state.expandedSubtasks || {};
+      state.collapsedColumns = state.collapsedColumns || {};
+      state.expandedFeatures = {};
+      state.expandedTasks = {};
+      state.expandedSubtasks = {};
+
       if (proj.type === 'work') {
-        (proj.features || []).forEach(f => {
-          state.expandedFeatures[f.id] = true;
+        const feats = proj.features || [];
+        getFeatureStatuses().forEach(col => {
+          const hasItems = feats.some(f => f.status === col.id);
+          state.collapsedColumns[`work_${col.id}`] = !hasItems;
+        });
+        feats.forEach(f => {
+          const hasFeatureInfo = Boolean((f.description && f.description.trim()) || (f.tasks && f.tasks.length > 0));
+          if (hasFeatureInfo) {
+            state.expandedFeatures[f.id] = true;
+          }
           (f.tasks || []).forEach(t => {
-            state.expandedTasks[t.id] = true;
-            state.expandedSubtasks[t.id] = true;
+            const hasSubtasks = Boolean(t.subtasks && t.subtasks.length > 0);
+            const hasTaskInfo = Boolean((t.note && t.note.trim()) || hasSubtasks);
+            if (hasTaskInfo) {
+              state.expandedTasks[t.id] = true;
+            }
+            if (hasSubtasks) {
+              state.expandedSubtasks[t.id] = true;
+            }
           });
         });
       } else {
-        (proj.tasks || []).forEach(t => {
-          state.expandedTasks[t.id] = true;
-          state.expandedSubtasks[t.id] = true;
+        const tasks = proj.tasks || [];
+        getTaskStatuses().forEach(col => {
+          const hasItems = tasks.some(t => t.status === col.id);
+          state.collapsedColumns[`internal_${col.id}`] = !hasItems;
+        });
+        tasks.forEach(t => {
+          const hasSubtasks = Boolean(t.subtasks && t.subtasks.length > 0);
+          const hasTaskInfo = Boolean((t.note && t.note.trim()) || hasSubtasks);
+          if (hasTaskInfo) {
+            state.expandedTasks[t.id] = true;
+          }
+          if (hasSubtasks) {
+            state.expandedSubtasks[t.id] = true;
+          }
         });
       }
       saveState();

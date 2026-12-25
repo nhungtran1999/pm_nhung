@@ -298,7 +298,9 @@
         noteInput: 'Note (Ghi chú của task)',
         createTaskBtn: 'Tạo Task',
         addSubtaskTitle: 'Thêm Task con',
-        subtaskName: 'Tên task con *'
+        editSubtaskTitle: 'Chỉnh sửa Task con',
+        subtaskName: 'Tên task con *',
+        dblClickEditSubtask: 'Nhấp đúp để chỉnh sửa tên task con'
       },
       en: {
         appTitle: 'Project Manager',
@@ -384,7 +386,9 @@
         noteInput: 'Note',
         createTaskBtn: 'Create Task',
         addSubtaskTitle: 'Add Subtask',
-        subtaskName: 'Subtask Name *'
+        editSubtaskTitle: 'Edit Subtask',
+        subtaskName: 'Subtask Name *',
+        dblClickEditSubtask: 'Double-click to edit subtask name'
       },
       zh: {
         appTitle: '项目管理',
@@ -470,7 +474,9 @@
         noteInput: '任务备注',
         createTaskBtn: '创建任务',
         addSubtaskTitle: '添加子任务',
-        subtaskName: '子任务名称 *'
+        editSubtaskTitle: '编辑子任务',
+        subtaskName: '子任务名称 *',
+        dblClickEditSubtask: '双击修改子任务名称'
       }
     };
 
@@ -910,11 +916,15 @@
                 <div class="space-y-1.5">
                   ${subs.map(sub => `
                     <div class="flex items-center justify-between gap-2 text-xs bg-[var(--surface)] border border-[var(--border)] px-3 py-2 rounded-lg">
-                      <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
-                        <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--accent)] rounded" />
-                        <span class="${sub.done ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'} break-words">${esc(sub.title)}</span>
-                      </label>
-                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted)] hover:text-[var(--err)] px-1 transition">
+                      <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--accent)] rounded cursor-pointer shrink-0" />
+                        <span
+                          title="${esc(t('dblClickEditSubtask'))}"
+                          ondblclick="startEditSubtask(this, '${task.id}', '${featureId || ''}', '${sub.id}')"
+                          onclick="handleSubtaskTap(event, this, '${task.id}', '${featureId || ''}', '${sub.id}')"
+                          class="${sub.done ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'} break-words cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(sub.title)}</span>
+                      </div>
+                      <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted)] hover:text-[var(--err)] px-1 transition shrink-0">
                         ×
                       </button>
                     </div>
@@ -1251,8 +1261,12 @@
           const subRows = isSubExpanded ? subs.map(s => `
             <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
               <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
-                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${t.id}', '', '${s.id}')" class="accent-[var(--primary)]" />
-                <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate">${esc(s.title)}</span>
+                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${t.id}', '', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
+                <span
+                  title="${esc(t('dblClickEditSubtask'))}"
+                  ondblclick="startEditSubtask(this, '${t.id}', '', '${s.id}')"
+                  onclick="handleSubtaskTap(event, this, '${t.id}', '', '${s.id}')"
+                  class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
               </div>
               <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
                 ${esc(t('tlSubtaskOf'))} "${esc(t.title)}"
@@ -1465,7 +1479,7 @@
                     ? `openFeatureModal('${it.id}')`
                     : it.kind === 'task'
                       ? `openTaskModal('${it.id}', '${it.featureId}')`
-                      : `openTaskModal('${it.taskId}', '${it.featureId}')`;
+                      : `promptEditSubtask('${it.taskId}', '${it.featureId}', '${it.id}')`;
 
                   const deleteAction = it.kind === 'feature'
                     ? `deleteFeature('${it.id}')`
@@ -1473,14 +1487,18 @@
                       ? `deleteTask('${it.id}', '${it.featureId}')`
                       : `deleteSubtask('${it.taskId}', '${it.featureId}', '${it.id}')`;
 
+                  const subEditAttrs = it.kind === 'subtask'
+                    ? `title="${esc(t('dblClickEditSubtask'))}" ondblclick="startEditSubtask(this, '${it.taskId}', '${it.featureId}', '${it.id}')" onclick="handleSubtaskTap(event, this, '${it.taskId}', '${it.featureId}', '${it.id}')"`
+                    : '';
+
                   return `
                     <tr class="hover:bg-[var(--content)]/40 transition">
                       <td class="px-3.5 py-2.5 align-top">${kindBadge}</td>
                       <td class="px-3.5 py-2.5 align-top">
                         <div class="flex items-start gap-2">
-                          ${it.kind === 'subtask' ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')" class="mt-0.5 accent-[var(--primary)]" />` : ''}
-                          <div class="min-w-0">
-                            <div class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
+                          ${it.kind === 'subtask' ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')" class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />` : ''}
+                          <div class="min-w-0 flex-1">
+                            <div ${subEditAttrs} class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' ? 'cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition' : ''} ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
                             ${it.parentPath ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">↳ ${esc(it.parentPath)}</div>` : ''}
                           </div>
                         </div>
@@ -1638,6 +1656,101 @@
         saveState();
         render();
       }
+    };
+
+    let lastSubtaskTap = { id: '', time: 0 };
+
+    window.handleSubtaskTap = function(e, el, taskId, featureId, subId) {
+      e.stopPropagation();
+      const now = Date.now();
+      if (lastSubtaskTap.id === subId && (now - lastSubtaskTap.time) < 340) {
+        lastSubtaskTap = { id: '', time: 0 };
+        startEditSubtask(el, taskId, featureId, subId);
+      } else {
+        lastSubtaskTap = { id: subId, time: now };
+      }
+    };
+
+    window.startEditSubtask = function(el, taskId, featureId, subId) {
+      if (!el || !el.isConnected || el.dataset.editing === '1') return;
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      const sub = task?.subtasks?.find(s => s.id === subId);
+      if (!sub) return;
+
+      el.dataset.editing = '1';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = sub.title;
+      input.draggable = true;
+      input.className = 'w-full min-w-[120px] flex-1 bg-[var(--raised)] border border-[var(--accent)] text-[var(--text)] text-xs font-medium rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]';
+
+      // Prevent parent draggable card from interfering with text selection inside input
+      input.addEventListener('dragstart', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+      input.addEventListener('mousedown', (ev) => ev.stopPropagation());
+      input.addEventListener('click', (ev) => ev.stopPropagation());
+      input.addEventListener('dblclick', (ev) => ev.stopPropagation());
+
+      el.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let finished = false;
+      const finish = (shouldSave) => {
+        if (finished) return;
+        finished = true;
+        if (shouldSave) {
+          const nextTitle = input.value.trim();
+          if (nextTitle && nextTitle !== sub.title) {
+            sub.title = nextTitle;
+            saveState();
+          }
+        }
+        render();
+      };
+
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          finish(true);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          finish(false);
+        }
+      });
+      input.addEventListener('blur', () => finish(true));
+    };
+
+    window.promptEditSubtask = function(taskId, featureId, subId) {
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      const sub = task?.subtasks?.find(s => s.id === subId);
+      if (!sub) return;
+      openModal(`
+        <h3 class="text-base font-semibold">${esc(t('editSubtaskTitle'))}</h3>
+        <form id="editSubtaskForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('subtaskName'))}</label>
+            <input id="editSubTitleInput" type="text" required value="${esc(sub.title)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(t('saveChanges'))}</button>
+          </div>
+        </form>
+      `);
+      const inp = document.getElementById('editSubTitleInput');
+      inp.focus();
+      inp.select();
+      document.getElementById('editSubtaskForm').onsubmit = (e) => {
+        e.preventDefault();
+        const title = inp.value.trim();
+        if (!title) return;
+        sub.title = title;
+        saveState();
+        closeModal();
+        render();
+      };
     };
 
     window.promptAddSubtask = function(taskId, featureId) {

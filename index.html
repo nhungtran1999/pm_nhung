@@ -83,6 +83,12 @@
     .eris-tab-inactive:hover {
       color: var(--text);
     }
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -1178,19 +1184,36 @@
 
         rowsHtml = visibleFeatures.map(feat => {
           const stMeta = getFeatureStatusMeta(feat.status);
-          const isExpanded = state.expandedFeatures[feat.id] !== false; // default expanded in timeline if not explicitly collapsed
           const tasks = (feat.tasks || []).filter(taskMatches);
+          const hasTasks = tasks.length > 0;
+          const isExpanded = hasTasks && (state.expandedFeatures[feat.id] !== false);
+          const doneTasks = tasks.filter(tk => tk.status === 'done').length;
+
+          const featLeftContent = hasTasks ? `
+            <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
+              <span class="text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0 w-3.5 text-center">${isExpanded ? '▾' : '▸'}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-[var(--primary)] truncate group-hover:underline">${esc(feat.name)}</div>
+                <div class="flex items-center gap-1.5 text-xs font-medium">
+                  <span style="color: var(${stMeta.colorVar});">${esc(stMeta.short)}</span>
+                  <span class="text-[var(--muted-foreground)] tabular-nums">• ${doneTasks}/${tasks.length} Task</span>
+                </div>
+              </div>
+            </button>
+          ` : `
+            <div class="flex items-center gap-2 text-left min-w-0 flex-1">
+              <span class="w-3.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(feat.name)}</div>
+                <div class="text-xs font-medium" style="color: var(${stMeta.colorVar});">${esc(stMeta.short)}</div>
+              </div>
+            </div>
+          `;
 
           const featRow = `
             <div class="flex border-b border-[var(--border)] bg-[var(--content)]/40 hover:bg-[var(--content)]/70 transition">
               <div class="w-64 sm:w-80 shrink-0 px-3 py-2.5 border-r border-[var(--border)] flex items-center justify-between gap-2">
-                <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
-                  <span class="text-[var(--muted-foreground)] shrink-0">${isExpanded ? '▾' : '▸'}</span>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(feat.name)}</div>
-                    <div class="text-xs font-medium" style="color: var(${stMeta.colorVar});">${esc(stMeta.short)}</div>
-                  </div>
-                </button>
+                ${featLeftContent}
                 <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] shrink-0">+</button>
               </div>
               <div class="relative flex-1 min-h-[48px] flex items-center" style="min-width: ${totalWidth}px;">
@@ -1202,25 +1225,61 @@
             </div>
           `;
 
-          const taskRows = isExpanded ? tasks.map(t => {
-            const tMeta = getTaskStatusMeta(t.status);
-            const subCount = (t.subtasks || []).length;
-            return `
+          const taskRows = isExpanded ? tasks.map(task => {
+            const tMeta = getTaskStatusMeta(task.status);
+            const subs = task.subtasks || [];
+            const hasSubs = subs.length > 0;
+            const isSubExpanded = hasSubs && (state.expandedSubtasks[task.id] !== false);
+            const doneSubs = subs.filter(s => s.done).length;
+
+            const tRow = `
               <div class="flex border-b border-[var(--border)]/60 bg-[var(--card)] hover:bg-[var(--content)]/30 transition">
-                <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-2 border-r border-[var(--border)] flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-medium text-[var(--foreground)] truncate">↳ ${esc(t.title)}</div>
-                    <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatDateShort(t.startDate)} – ${formatDateShort(t.endDate)}${subCount ? ` • ${subCount} task con` : ''}</div>
+                <div class="w-64 sm:w-80 shrink-0 pl-7 pr-3 py-2 border-r border-[var(--border)] flex items-center justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    ${hasSubs ? `
+                      <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="flex items-center gap-1.5 text-left max-w-full group">
+                        <span class="text-xs text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0">${isSubExpanded ? '▾' : '▸'}</span>
+                        <span class="text-xs font-medium text-[var(--foreground)] truncate group-hover:text-[var(--primary)]">${esc(task.title)}</span>
+                      </button>
+                    ` : `
+                      <div class="text-xs font-medium text-[var(--foreground)] truncate">↳ ${esc(task.title)}</div>
+                    `}
+                    <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5">
+                      <span>${formatDateShort(task.startDate)} – ${formatDateShort(task.endDate)}</span>
+                      ${hasSubs ? `
+                        <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="text-[var(--accent)] font-semibold hover:underline">
+                          • ${doneSubs}/${subs.length} ${esc(t('subtasksWord'))}
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
                 </div>
                 <div class="relative flex-1 min-h-[40px] flex items-center" style="min-width: ${totalWidth}px;">
-                  <div onclick="openTaskModal('${t.id}', '${feat.id}')" style="${getBarStyle(t.startDate, t.endDate)} border-color: var(${tMeta.colorVar});"
+                  <div onclick="openTaskModal('${task.id}', '${feat.id}')" style="${getBarStyle(task.startDate, task.endDate)} border-color: var(${tMeta.colorVar});"
                     class="absolute h-6 rounded border-2 bg-[var(--content)] px-2 flex items-center text-xs font-medium text-[var(--foreground)] cursor-pointer truncate hover:border-[var(--primary)]">
-                    ${esc(t.title)}
+                    ${esc(task.title)}
                   </div>
                 </div>
               </div>
             `;
+
+            const subRows = isSubExpanded ? subs.map(s => `
+              <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
+                <div class="w-64 sm:w-80 shrink-0 pl-12 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
+                  <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${feat.id}', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
+                  <span
+                    title="${esc(t('dblClickEditSubtask'))}"
+                    ondblclick="startEditSubtask(this, '${task.id}', '${feat.id}', '${s.id}')"
+                    onclick="handleSubtaskTap(event, this, '${task.id}', '${feat.id}', '${s.id}')"
+                    class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
+                </div>
+                <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
+                  ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
+                </div>
+              </div>
+            `).join('') : '';
+
+            return tRow + subRows;
           }).join('') : '';
 
           return featRow + taskRows;
@@ -1228,31 +1287,39 @@
       } else {
         // INTERNAL TIMELINE: Only Tasks and Subtasks
         const visibleTasks = (proj.tasks || []).filter(taskMatches);
-        rowsHtml = visibleTasks.map(t => {
-          const tMeta = getTaskStatusMeta(t.status);
-          const subs = t.subtasks || [];
-          const isSubExpanded = !!state.expandedSubtasks[t.id];
+        rowsHtml = visibleTasks.map(task => {
+          const tMeta = getTaskStatusMeta(task.status);
+          const subs = task.subtasks || [];
+          const hasSubs = subs.length > 0;
+          const isSubExpanded = hasSubs && (state.expandedSubtasks[task.id] !== false);
           const doneSubs = subs.filter(s => s.done).length;
 
           const taskRow = `
             <div class="flex border-b border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]/40 transition">
               <div class="w-64 sm:w-80 shrink-0 px-3 py-2.5 border-r border-[var(--border)] flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(t.title)}</div>
-                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] tabular-nums">
-                    <span>${formatDateShort(t.startDate)} – ${formatDateShort(t.endDate)}</span>
-                    ${subs.length > 0 ? `
-                      <button type="button" onclick="toggleSubtasksExpand('${t.id}')" class="text-[var(--foreground)] font-medium hover:underline">
-                        ${isSubExpanded ? '▾' : '▸'} ${doneSubs}/${subs.length} con
+                  ${hasSubs ? `
+                    <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="flex items-center gap-1.5 text-left max-w-full group">
+                      <span class="text-xs text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0">${isSubExpanded ? '▾' : '▸'}</span>
+                      <span class="text-xs font-bold text-[var(--primary)] truncate group-hover:underline">${esc(task.title)}</span>
+                    </button>
+                  ` : `
+                    <div class="text-xs font-bold text-[var(--primary)] truncate pl-3.5">${esc(task.title)}</div>
+                  `}
+                  <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] tabular-nums pl-3.5 mt-0.5">
+                    <span>${formatDateShort(task.startDate)} – ${formatDateShort(task.endDate)}</span>
+                    ${hasSubs ? `
+                      <button type="button" onclick="toggleSubtasksExpand('${task.id}')" class="text-[var(--accent)] font-semibold hover:underline">
+                        • ${doneSubs}/${subs.length} ${esc(t('subtasksWord'))}
                       </button>
                     ` : ''}
                   </div>
                 </div>
               </div>
               <div class="relative flex-1 min-h-[46px] flex items-center" style="min-width: ${totalWidth}px;">
-                <div onclick="openTaskModal('${t.id}', '')" style="${getBarStyle(t.startDate, t.endDate)} background: var(${tMeta.colorVar});"
+                <div onclick="openTaskModal('${task.id}', '')" style="${getBarStyle(task.startDate, task.endDate)} background: var(${tMeta.colorVar});"
                   class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer truncate hover:opacity-90">
-                  ${esc(t.title)}
+                  ${esc(task.title)}
                 </div>
               </div>
             </div>
@@ -1261,15 +1328,15 @@
           const subRows = isSubExpanded ? subs.map(s => `
             <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
               <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
-                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${t.id}', '', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
+                <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
                 <span
                   title="${esc(t('dblClickEditSubtask'))}"
-                  ondblclick="startEditSubtask(this, '${t.id}', '', '${s.id}')"
-                  onclick="handleSubtaskTap(event, this, '${t.id}', '', '${s.id}')"
+                  ondblclick="startEditSubtask(this, '${task.id}', '', '${s.id}')"
+                  onclick="handleSubtaskTap(event, this, '${task.id}', '', '${s.id}')"
                   class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
               </div>
               <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
-                ${esc(t('tlSubtaskOf'))} "${esc(t.title)}"
+                ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
               </div>
             </div>
           `).join('') : '';
@@ -1317,43 +1384,78 @@
     function renderList(proj) {
       const filter = state.listFilter || 'all';
       const order = state.listOrder || 'small_to_large';
+      const isSearching = Boolean(state.searchQuery && state.searchQuery.trim());
+      const allowHierarchyCollapse = (filter === 'all' || filter === 'incomplete') && !isSearching;
       const items = [];
 
-      const pushTaskAndSubs = (t, feat = null) => {
+      const pushTaskAndSubs = (task, feat = null, hiddenByFeature = false) => {
         const taskParent = feat ? feat.name : '';
+        const subs = task.subtasks || [];
+        const doneSubs = subs.filter(s => s.done).length;
+        const hasNote = Boolean(task.note && task.note.trim());
+        const hasChildrenToCollapse = allowHierarchyCollapse && subs.length > 0;
+        const isSubsExpanded = state.expandedSubtasks[task.id] !== false;
+        const isNoteExpanded = state.expandedTasks[task.id] !== false;
+        const canToggle = hasChildrenToCollapse || hasNote;
+        const isRowExpanded = (hasChildrenToCollapse ? isSubsExpanded : false) || (hasNote ? isNoteExpanded : false);
+
         items.push({
           kind: 'task',
           rank: 2,
-          id: t.id,
+          id: task.id,
           featureId: feat ? feat.id : '',
-          title: t.title,
+          title: task.title,
           parentPath: taskParent,
-          startDate: t.startDate,
-          endDate: t.endDate,
-          status: t.status,
-          done: t.status === 'done',
-          note: t.note || ''
+          startDate: task.startDate,
+          endDate: task.endDate,
+          status: task.status,
+          done: task.status === 'done',
+          note: task.note || '',
+          hasNote,
+          childCount: subs.length,
+          doneChildCount: doneSubs,
+          canToggle,
+          isRowExpanded,
+          isNoteExpanded,
+          hiddenByParent: hiddenByFeature
         });
-        (t.subtasks || []).forEach(s => {
+
+        const hideSubs = hiddenByFeature || (hasChildrenToCollapse && !isSubsExpanded);
+        subs.forEach(s => {
           items.push({
             kind: 'subtask',
             rank: 1,
             id: s.id,
-            taskId: t.id,
+            taskId: task.id,
             featureId: feat ? feat.id : '',
             title: s.title,
-            parentPath: feat ? `${feat.name} › ${t.title}` : t.title,
+            parentPath: feat ? `${feat.name} › ${task.title}` : task.title,
             startDate: '',
             endDate: '',
             status: s.done ? 'done' : 'todo',
             done: !!s.done,
-            note: ''
+            note: '',
+            hasNote: false,
+            childCount: 0,
+            doneChildCount: 0,
+            canToggle: false,
+            isRowExpanded: false,
+            isNoteExpanded: false,
+            hiddenByParent: hideSubs
           });
         });
       };
 
       if (proj.type === 'work') {
         (proj.features || []).forEach(f => {
+          const tasksInFeat = f.tasks || [];
+          const doneTasks = tasksInFeat.filter(tk => tk.status === 'done').length;
+          const noteText = f.status === 'cancelled' && f.cancelReason ? `Lý do cancelled: ${f.cancelReason}` : (f.description || '');
+          const hasNote = Boolean(noteText && noteText.trim());
+          const hasChildrenToCollapse = allowHierarchyCollapse && tasksInFeat.length > 0;
+          const isFeatExpanded = state.expandedFeatures[f.id] !== false;
+          const canToggle = hasChildrenToCollapse || hasNote;
+
           items.push({
             kind: 'feature',
             rank: 3,
@@ -1365,18 +1467,28 @@
             endDate: f.endDate,
             status: f.status,
             done: f.status === 'test_done' || f.status === 'cancelled',
-            note: f.status === 'cancelled' && f.cancelReason ? `Lý do cancelled: ${f.cancelReason}` : (f.description || '')
+            note: noteText,
+            hasNote,
+            childCount: tasksInFeat.length,
+            doneChildCount: doneTasks,
+            canToggle,
+            isRowExpanded: isFeatExpanded,
+            isNoteExpanded: isFeatExpanded,
+            hiddenByParent: false
           });
-          (f.tasks || []).forEach(t => pushTaskAndSubs(t, f));
+
+          const hideFeatChildren = hasChildrenToCollapse && !isFeatExpanded;
+          tasksInFeat.forEach(task => pushTaskAndSubs(task, f, hideFeatChildren));
         });
       } else {
-        (proj.tasks || []).forEach(t => pushTaskAndSubs(t, null));
+        (proj.tasks || []).forEach(task => pushTaskAndSubs(task, null, false));
       }
 
       const filtered = items.filter(it => {
+        if (it.hiddenByParent) return false;
         if (filter === 'incomplete' && it.done) return false;
         if (filter !== 'all' && filter !== 'incomplete' && it.kind !== filter) return false;
-        if (state.searchQuery.trim()) {
+        if (isSearching) {
           return matchesSearch(it.title) || matchesSearch(it.note) || matchesSearch(it.parentPath);
         }
         return true;
@@ -1487,18 +1599,53 @@
                       ? `deleteTask('${it.id}', '${it.featureId}')`
                       : `deleteSubtask('${it.taskId}', '${it.featureId}', '${it.id}')`;
 
+                  const toggleAction = it.kind === 'feature'
+                    ? `toggleFeatureExpand('${it.id}')`
+                    : `toggleListTaskRow('${it.id}', '${it.featureId}')`;
+
                   const subEditAttrs = it.kind === 'subtask'
                     ? `title="${esc(t('dblClickEditSubtask'))}" ondblclick="startEditSubtask(this, '${it.taskId}', '${it.featureId}', '${it.id}')" onclick="handleSubtaskTap(event, this, '${it.taskId}', '${it.featureId}', '${it.id}')"`
                     : '';
+
+                  const indentClass = order === 'hierarchy'
+                    ? (it.kind === 'subtask' ? (proj.type === 'work' ? 'pl-8' : 'pl-4') : (it.kind === 'task' && proj.type === 'work' ? 'pl-4' : ''))
+                    : '';
+
+                  const childUnitLabel = it.kind === 'feature' ? 'Task' : t('subtasksWord');
+                  const childCountBadge = (allowHierarchyCollapse && it.childCount > 0) ? `
+                    <button type="button" onclick="${toggleAction}"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold transition hover:opacity-90 shrink-0"
+                      style="background: var(${it.doneChildCount === it.childCount ? '--done-bg' : '--tint'}); color: var(${it.doneChildCount === it.childCount ? '--done' : '--accent'});">
+                      <span>${it.isRowExpanded ? '▾' : '▸'} ${it.doneChildCount}/${it.childCount} ${esc(childUnitLabel)}</span>
+                    </button>
+                  ` : '';
+
+                  let noteCellHtml = '<span class="italic">—</span>';
+                  if (it.note) {
+                    if (it.isNoteExpanded) {
+                      noteCellHtml = `<div class="whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(it.note)}</div>`;
+                    } else {
+                      const compactNote = it.note.replace(/\s+/g, ' ').trim();
+                      noteCellHtml = `<button type="button" onclick="${toggleAction}" class="text-left w-full line-clamp-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">${esc(compactNote)}</button>`;
+                    }
+                  }
 
                   return `
                     <tr class="hover:bg-[var(--content)]/40 transition">
                       <td class="px-3.5 py-2.5 align-top">${kindBadge}</td>
                       <td class="px-3.5 py-2.5 align-top">
-                        <div class="flex items-start gap-2">
-                          ${it.kind === 'subtask' ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')" class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />` : ''}
+                        <div class="flex items-start gap-2 ${indentClass}">
+                          ${it.kind === 'subtask'
+                            ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleSubtaskDone('${it.taskId}', '${it.featureId}', '${it.id}')" class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />`
+                            : it.canToggle
+                              ? `<button type="button" onclick="${toggleAction}" class="mt-0.5 w-4 h-4 flex items-center justify-center rounded hover:bg-[var(--raised)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0 transition" title="${esc(it.isRowExpanded ? t('collapseAll') : t('expandAll'))}">${it.isRowExpanded ? '▾' : '▸'}</button>`
+                              : `<span class="w-4 shrink-0"></span>`
+                          }
                           <div class="min-w-0 flex-1">
-                            <div ${subEditAttrs} class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' ? 'cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition' : ''} ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <div ${subEditAttrs} class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' ? 'cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition' : ''} ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
+                              ${childCountBadge}
+                            </div>
                             ${it.parentPath ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">↳ ${esc(it.parentPath)}</div>` : ''}
                           </div>
                         </div>
@@ -1508,7 +1655,7 @@
                       </td>
                       <td class="px-3.5 py-2.5 align-top">${statusControl}</td>
                       <td class="px-3.5 py-2.5 align-top text-[var(--muted-foreground)] max-w-xs">
-                        ${it.note ? `<div class="whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(it.note)}</div>` : '<span class="italic">—</span>'}
+                        ${noteCellHtml}
                       </td>
                       <td class="px-3.5 py-2.5 align-top text-right whitespace-nowrap">
                         <button type="button" onclick="${editAction}" title="Chỉnh sửa" class="p-1 rounded hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
@@ -1572,19 +1719,50 @@
     };
 
     window.toggleFeatureExpand = function(featId) {
-      state.expandedFeatures[featId] = !state.expandedFeatures[featId];
+      const cur = (state.viewMode === 'timeline' || state.viewMode === 'list')
+        ? (state.expandedFeatures[featId] !== false)
+        : !!state.expandedFeatures[featId];
+      state.expandedFeatures[featId] = !cur;
       saveState();
       render();
     };
 
     window.toggleTaskExpand = function(taskId) {
-      state.expandedTasks[taskId] = !state.expandedTasks[taskId];
+      const cur = (state.viewMode === 'list')
+        ? (state.expandedTasks[taskId] !== false)
+        : !!state.expandedTasks[taskId];
+      state.expandedTasks[taskId] = !cur;
       saveState();
       render();
     };
 
     window.toggleSubtasksExpand = function(taskId) {
-      state.expandedSubtasks[taskId] = !state.expandedSubtasks[taskId];
+      const cur = (state.viewMode === 'timeline' || state.viewMode === 'list')
+        ? (state.expandedSubtasks[taskId] !== false)
+        : !!state.expandedSubtasks[taskId];
+      state.expandedSubtasks[taskId] = !cur;
+      saveState();
+      render();
+    };
+
+    window.toggleListTaskRow = function(taskId, featureId) {
+      const proj = getActiveProject();
+      const { task } = findTaskContext(proj, taskId, featureId);
+      if (!task) return;
+      const filter = state.listFilter || 'all';
+      const isSearching = Boolean(state.searchQuery && state.searchQuery.trim());
+      const allowHierarchyCollapse = (filter === 'all' || filter === 'incomplete') && !isSearching;
+      const hasSubs = allowHierarchyCollapse && Boolean(task.subtasks && task.subtasks.length > 0);
+      const hasNote = Boolean(task.note && task.note.trim());
+      const curSubs = hasSubs ? (state.expandedSubtasks[taskId] !== false) : false;
+      const curNote = hasNote ? (state.expandedTasks[taskId] !== false) : false;
+      const next = !(curSubs || curNote);
+      if (task.subtasks && task.subtasks.length > 0 && allowHierarchyCollapse) {
+        state.expandedSubtasks[taskId] = next;
+      }
+      if (hasNote) {
+        state.expandedTasks[taskId] = next;
+      }
       saveState();
       render();
     };
@@ -2088,36 +2266,27 @@
           state.collapsedColumns[`work_${col.id}`] = !hasItems;
         });
         feats.forEach(f => {
-          const hasFeatureInfo = Boolean((f.description && f.description.trim()) || (f.tasks && f.tasks.length > 0));
-          if (hasFeatureInfo) {
-            state.expandedFeatures[f.id] = true;
-          }
-          (f.tasks || []).forEach(t => {
-            const hasSubtasks = Boolean(t.subtasks && t.subtasks.length > 0);
-            const hasTaskInfo = Boolean((t.note && t.note.trim()) || hasSubtasks);
-            if (hasTaskInfo) {
-              state.expandedTasks[t.id] = true;
-            }
-            if (hasSubtasks) {
-              state.expandedSubtasks[t.id] = true;
-            }
+          const hasCancelNote = Boolean(f.status === 'cancelled' && f.cancelReason && f.cancelReason.trim());
+          const hasFeatureInfo = Boolean((f.description && f.description.trim()) || hasCancelNote || (f.tasks && f.tasks.length > 0));
+          state.expandedFeatures[f.id] = hasFeatureInfo;
+          (f.tasks || []).forEach(task => {
+            const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
+            const hasTaskInfo = Boolean((task.note && task.note.trim()) || hasSubtasks);
+            state.expandedTasks[task.id] = hasTaskInfo;
+            state.expandedSubtasks[task.id] = hasSubtasks;
           });
         });
       } else {
         const tasks = proj.tasks || [];
         getTaskStatuses().forEach(col => {
-          const hasItems = tasks.some(t => t.status === col.id);
+          const hasItems = tasks.some(tk => tk.status === col.id);
           state.collapsedColumns[`internal_${col.id}`] = !hasItems;
         });
-        tasks.forEach(t => {
-          const hasSubtasks = Boolean(t.subtasks && t.subtasks.length > 0);
-          const hasTaskInfo = Boolean((t.note && t.note.trim()) || hasSubtasks);
-          if (hasTaskInfo) {
-            state.expandedTasks[t.id] = true;
-          }
-          if (hasSubtasks) {
-            state.expandedSubtasks[t.id] = true;
-          }
+        tasks.forEach(task => {
+          const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
+          const hasTaskInfo = Boolean((task.note && task.note.trim()) || hasSubtasks);
+          state.expandedTasks[task.id] = hasTaskInfo;
+          state.expandedSubtasks[task.id] = hasSubtasks;
         });
       }
       saveState();
@@ -2125,6 +2294,7 @@
     });
 
     document.getElementById('btnCollapseAll').addEventListener('click', () => {
+      const proj = getActiveProject();
       state.collapsedColumns = {
         work_waiting_test: true,
         work_test_done: true,
@@ -2136,6 +2306,21 @@
       state.expandedFeatures = {};
       state.expandedTasks = {};
       state.expandedSubtasks = {};
+
+      if (proj.type === 'work') {
+        (proj.features || []).forEach(f => {
+          state.expandedFeatures[f.id] = false;
+          (f.tasks || []).forEach(task => {
+            state.expandedTasks[task.id] = false;
+            state.expandedSubtasks[task.id] = false;
+          });
+        });
+      } else {
+        (proj.tasks || []).forEach(task => {
+          state.expandedTasks[task.id] = false;
+          state.expandedSubtasks[task.id] = false;
+        });
+      }
       saveState();
       render();
     });

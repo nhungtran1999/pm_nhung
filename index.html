@@ -190,11 +190,8 @@
           <input id="searchInput" type="text" placeholder="Tìm kiếm feature, task, ghi chú..." class="bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs rounded-lg pl-8 pr-3 py-1.5 w-56 sm:w-64 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </div>
-        <button id="btnExpandAll" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
-          Mở rộng tất cả
-        </button>
-        <button id="btnCollapseAll" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
-          Thu gọn tất cả
+        <button id="btnToggleExpandAll" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--foreground)] transition whitespace-nowrap">
+          <span>Mở rộng tất cả</span>
         </button>
         <button id="btnResetData" type="button" title="Khôi phục dữ liệu mẫu" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--error)] transition">
           Reset mẫu
@@ -781,10 +778,14 @@
 
       const searchInput = document.getElementById('searchInput');
       if (searchInput) searchInput.placeholder = t('searchPlaceholder');
-      const btnExpandAll = document.getElementById('btnExpandAll');
-      if (btnExpandAll) btnExpandAll.textContent = t('expandAll');
-      const btnCollapseAll = document.getElementById('btnCollapseAll');
-      if (btnCollapseAll) btnCollapseAll.textContent = t('collapseAll');
+      const btnToggleExpandAll = document.getElementById('btnToggleExpandAll');
+      if (btnToggleExpandAll) {
+        const allOpen = isAllExpanded(proj);
+        const iconSvg = allOpen
+          ? '<svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m17 11-5-5-5 5M17 18l-5-5-5 5"/></svg>'
+          : '<svg class="w-3.5 h-3.5 text-[var(--accent)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m7 13 5 5 5-5M7 6l5 5 5-5"/></svg>';
+        btnToggleExpandAll.innerHTML = `${iconSvg}<span>${esc(allOpen ? t('collapseAll') : t('expandAll'))}</span>`;
+      }
       const btnResetData = document.getElementById('btnResetData');
       if (btnResetData) btnResetData.textContent = t('resetSample');
 
@@ -2252,18 +2253,115 @@
       render();
     });
 
-    document.getElementById('btnExpandAll').addEventListener('click', () => {
-      const proj = getActiveProject();
+    function isAllExpanded(proj) {
+      const checks = [];
+      const mode = state.viewMode || 'board';
+
+      if (mode === 'board') {
+        if (proj.type === 'work') {
+          const feats = proj.features || [];
+          getFeatureStatuses().forEach(col => {
+            if (feats.some(f => f.status === col.id)) {
+              checks.push(!(state.collapsedColumns && state.collapsedColumns[`work_${col.id}`]));
+            }
+          });
+          feats.forEach(f => {
+            const hasCancelNote = Boolean(f.status === 'cancelled' && f.cancelReason && f.cancelReason.trim());
+            const hasFeatureInfo = Boolean((f.description && f.description.trim()) || hasCancelNote || (f.tasks && f.tasks.length > 0));
+            if (hasFeatureInfo) checks.push(!!state.expandedFeatures[f.id]);
+            (f.tasks || []).forEach(task => {
+              const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
+              const hasTaskInfo = Boolean((task.note && task.note.trim()) || hasSubtasks);
+              if (hasTaskInfo) checks.push(!!state.expandedTasks[task.id]);
+              if (hasSubtasks) checks.push(!!state.expandedSubtasks[task.id]);
+            });
+          });
+          if (checks.length === 0) {
+            return !(state.collapsedColumns && state.collapsedColumns.work_waiting_test);
+          }
+        } else {
+          const tasks = proj.tasks || [];
+          getTaskStatuses().forEach(col => {
+            if (tasks.some(tk => tk.status === col.id)) {
+              checks.push(!(state.collapsedColumns && state.collapsedColumns[`internal_${col.id}`]));
+            }
+          });
+          tasks.forEach(task => {
+            const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
+            const hasTaskInfo = Boolean((task.note && task.note.trim()) || hasSubtasks);
+            if (hasTaskInfo) checks.push(!!state.expandedTasks[task.id]);
+            if (hasSubtasks) checks.push(!!state.expandedSubtasks[task.id]);
+          });
+          if (checks.length === 0) {
+            return !(state.collapsedColumns && state.collapsedColumns.internal_todo);
+          }
+        }
+      } else if (mode === 'timeline') {
+        if (proj.type === 'work') {
+          (proj.features || []).forEach(f => {
+            const tasks = f.tasks || [];
+            if (tasks.length > 0) checks.push(state.expandedFeatures[f.id] !== false);
+            tasks.forEach(task => {
+              if (task.subtasks && task.subtasks.length > 0) {
+                checks.push(state.expandedSubtasks[task.id] !== false);
+              }
+            });
+          });
+        } else {
+          (proj.tasks || []).forEach(task => {
+            if (task.subtasks && task.subtasks.length > 0) {
+              checks.push(state.expandedSubtasks[task.id] !== false);
+            }
+          });
+        }
+      } else {
+        // List view
+        const filter = state.listFilter || 'all';
+        const isSearching = Boolean(state.searchQuery && state.searchQuery.trim());
+        const allowHierarchyCollapse = (filter === 'all' || filter === 'incomplete') && !isSearching;
+
+        const checkTaskInList = (task) => {
+          if (filter === 'feature' || filter === 'subtask') return;
+          if (filter === 'incomplete' && task.status === 'done') return;
+          const hasSubs = allowHierarchyCollapse && Boolean(task.subtasks && task.subtasks.length > 0);
+          const hasNote = Boolean(task.note && task.note.trim());
+          if (hasSubs) checks.push(state.expandedSubtasks[task.id] !== false);
+          if (hasNote) checks.push(state.expandedTasks[task.id] !== false);
+        };
+
+        if (proj.type === 'work') {
+          (proj.features || []).forEach(f => {
+            const featDone = f.status === 'test_done' || f.status === 'cancelled';
+            const showFeat = filter !== 'task' && filter !== 'subtask' && !(filter === 'incomplete' && featDone);
+            if (showFeat) {
+              const noteText = f.status === 'cancelled' && f.cancelReason ? f.cancelReason : (f.description || '');
+              const hasNote = Boolean(noteText && noteText.trim());
+              const hasChildren = allowHierarchyCollapse && Boolean(f.tasks && f.tasks.length > 0);
+              if (hasChildren || hasNote) checks.push(state.expandedFeatures[f.id] !== false);
+            }
+            (f.tasks || []).forEach(checkTaskInList);
+          });
+        } else {
+          (proj.tasks || []).forEach(checkTaskInList);
+        }
+      }
+
+      if (checks.length === 0) return !!state.allExpandedFallback;
+      return checks.every(Boolean);
+    }
+
+    function expandAllItems(proj) {
       state.collapsedColumns = state.collapsedColumns || {};
       state.expandedFeatures = {};
       state.expandedTasks = {};
       state.expandedSubtasks = {};
+      state.allExpandedFallback = true;
 
       if (proj.type === 'work') {
         const feats = proj.features || [];
         getFeatureStatuses().forEach(col => {
           const hasItems = feats.some(f => f.status === col.id);
-          state.collapsedColumns[`work_${col.id}`] = !hasItems;
+          state.collapsedColumns[`work_${col.id}`] = feats.length === 0 ? false : !hasItems;
         });
         feats.forEach(f => {
           const hasCancelNote = Boolean(f.status === 'cancelled' && f.cancelReason && f.cancelReason.trim());
@@ -2280,7 +2378,7 @@
         const tasks = proj.tasks || [];
         getTaskStatuses().forEach(col => {
           const hasItems = tasks.some(tk => tk.status === col.id);
-          state.collapsedColumns[`internal_${col.id}`] = !hasItems;
+          state.collapsedColumns[`internal_${col.id}`] = tasks.length === 0 ? false : !hasItems;
         });
         tasks.forEach(task => {
           const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
@@ -2289,12 +2387,9 @@
           state.expandedSubtasks[task.id] = hasSubtasks;
         });
       }
-      saveState();
-      render();
-    });
+    }
 
-    document.getElementById('btnCollapseAll').addEventListener('click', () => {
-      const proj = getActiveProject();
+    function collapseAllItems(proj) {
       state.collapsedColumns = {
         work_waiting_test: true,
         work_test_done: true,
@@ -2306,6 +2401,7 @@
       state.expandedFeatures = {};
       state.expandedTasks = {};
       state.expandedSubtasks = {};
+      state.allExpandedFallback = false;
 
       if (proj.type === 'work') {
         (proj.features || []).forEach(f => {
@@ -2320,6 +2416,15 @@
           state.expandedTasks[task.id] = false;
           state.expandedSubtasks[task.id] = false;
         });
+      }
+    }
+
+    document.getElementById('btnToggleExpandAll').addEventListener('click', () => {
+      const proj = getActiveProject();
+      if (isAllExpanded(proj)) {
+        collapseAllItems(proj);
+      } else {
+        expandAllItems(proj);
       }
       saveState();
       render();

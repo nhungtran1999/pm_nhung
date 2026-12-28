@@ -316,6 +316,10 @@
         releaseDateInput: 'Ngày release *',
         releaseDateLabel: 'Ngày release:',
         releaseDateRequired: 'Vui lòng nhập ngày release trước khi xác nhận.',
+        startDateInput: 'Start Date *',
+        startDateRequired: 'Vui lòng nhập Start Date trước khi xác nhận.',
+        endDateInput: 'End Date *',
+        endDateRequired: 'Vui lòng nhập End Date trước khi xác nhận.',
         confirmBtn: 'Xác nhận'
       },
       en: {
@@ -414,6 +418,10 @@
         releaseDateInput: 'Release Date *',
         releaseDateLabel: 'Release date:',
         releaseDateRequired: 'Please enter a release date before confirming.',
+        startDateInput: 'Start Date *',
+        startDateRequired: 'Please enter a Start Date before confirming.',
+        endDateInput: 'End Date *',
+        endDateRequired: 'Please enter an End Date before confirming.',
         confirmBtn: 'Confirm'
       },
       zh: {
@@ -512,6 +520,10 @@
         releaseDateInput: '发布日期 *',
         releaseDateLabel: '发布日期：',
         releaseDateRequired: '请先输入发布日期再确认。',
+        startDateInput: '开始日期 *',
+        startDateRequired: '请先输入开始日期再确认。',
+        endDateInput: '结束日期 *',
+        endDateRequired: '请先输入结束日期再确认。',
         confirmBtn: '确认'
       }
     };
@@ -1065,8 +1077,8 @@
               <div class="min-w-0 flex-1">
                 <h3 class="text-sm sm:text-[15px] font-bold text-[var(--text)] leading-snug break-words group-hover:text-[var(--accent)] transition">${esc(feat.name)}</h3>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-[var(--muted)] tabular-nums">
-                  <span class="whitespace-nowrap">${formatDateShort(feat.startDate)} – ${formatDateShort(feat.endDate)}</span>
-                  <span class="whitespace-nowrap font-semibold text-[var(--text)]">· ${doneTasks}/${totalTasks} tasks</span>
+                  ${(feat.startDate || feat.endDate) ? `<span class="whitespace-nowrap">${formatDateShort(feat.startDate)} – ${formatDateShort(feat.endDate)}</span><span>·</span>` : ''}
+                  <span class="whitespace-nowrap font-semibold text-[var(--text)]">${doneTasks}/${totalTasks} tasks</span>
                 </div>
               </div>
             </button>
@@ -1203,7 +1215,7 @@
       const totalWidth = days.length * dayWidth;
 
       function getBarStyle(startIso, endIso) {
-        const s = startIso ? new Date(startIso + 'T00:00:00') : minDate;
+        const s = startIso ? new Date(startIso + 'T00:00:00') : (endIso ? new Date(endIso + 'T00:00:00') : minDate);
         const e = endIso ? new Date(endIso + 'T00:00:00') : s;
         const startOffset = Math.max(0, Math.round((s - minDate) / 86400000));
         const duration = Math.max(1, Math.round((e - s) / 86400000) + 1);
@@ -1260,10 +1272,12 @@
                 <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] shrink-0">+</button>
               </div>
               <div class="relative flex-1 min-h-[48px] flex items-center" style="min-width: ${totalWidth}px;">
-                <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar});"
-                  class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer shadow-xs truncate hover:opacity-90">
-                  ${esc(feat.name)}
-                </div>
+                ${(feat.startDate || feat.endDate) ? `
+                  <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar});"
+                    class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer shadow-xs truncate hover:opacity-90">
+                    ${esc(feat.name)}
+                  </div>
+                ` : ''}
               </div>
             </div>
           `;
@@ -1863,9 +1877,19 @@
       const proj = getActiveProject();
       const feat = proj.features.find(f => f.id === featId);
       if (!feat) return;
+      if (newStatus === 'testing') {
+        if (feat.status === 'testing') return;
+        openFeatureStatusDateModal(featId, 'testing', '');
+        return;
+      }
+      if (newStatus === 'test_done') {
+        if (feat.status === 'test_done') return;
+        openFeatureStatusDateModal(featId, 'test_done', '');
+        return;
+      }
       if (newStatus === 'released') {
         if (feat.status === 'released' && feat.releaseDate) return;
-        openReleaseDateModal(featId, '');
+        openFeatureStatusDateModal(featId, 'released', '');
         return;
       }
       feat.status = newStatus;
@@ -2064,41 +2088,47 @@
       if (e.target.id === 'modalBackdrop' && !modalBackdropLocked) closeModal();
     });
 
-    window.openReleaseDateModal = function(featId, prefillDate = '') {
+    window.openFeatureStatusDateModal = function(featId, targetStatus, prefillDate = '') {
       const proj = getActiveProject();
       const feat = proj.features.find(f => f.id === featId);
       if (!feat) return;
 
+      const cfg = targetStatus === 'testing'
+        ? { labelKey: 'startDateInput', errKey: 'startDateRequired', colorVar: '--primary', field: 'startDate' }
+        : targetStatus === 'test_done'
+          ? { labelKey: 'endDateInput', errKey: 'endDateRequired', colorVar: '--success', field: 'endDate' }
+          : { labelKey: 'releaseDateInput', errKey: 'releaseDateRequired', colorVar: '--rel', field: 'releaseDate' };
+
       openModal(`
-        <form id="releaseDateOnlyForm" class="space-y-3.5" novalidate>
+        <form id="statusDateOnlyForm" class="space-y-3.5" novalidate>
           <div>
-            <label for="onlyReleaseDateInput" class="block text-xs font-semibold text-[var(--foreground)] mb-1.5">${esc(t('releaseDateInput'))}</label>
-            <input id="onlyReleaseDateInput" type="date" required value="${esc(prefillDate)}"
+            <label for="onlyStatusDateInput" class="block text-xs font-semibold text-[var(--foreground)] mb-1.5">${esc(t(cfg.labelKey))}</label>
+            <input id="onlyStatusDateInput" type="date" required value="${esc(prefillDate)}"
               class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2"
-              style="--tw-ring-color: var(--rel);" />
-            <p id="releaseDateErr" class="hidden text-xs text-[var(--error)] mt-1.5 font-medium">${esc(t('releaseDateRequired'))}</p>
+              style="--tw-ring-color: var(${cfg.colorVar});" />
+            <p id="statusDateErr" class="hidden text-xs text-[var(--error)] mt-1.5 font-medium">${esc(t(cfg.errKey))}</p>
           </div>
           <div class="flex justify-end gap-2 pt-1">
-            <button type="button" id="btnCancelReleaseModal" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
-            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-white hover:opacity-90 transition" style="background: var(--rel);">${esc(t('confirmBtn'))}</button>
+            <button type="button" id="btnCancelStatusDateModal" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] hover:bg-[var(--content)]">${esc(t('cancel'))}</button>
+            <button type="submit" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-white hover:opacity-90 transition" style="background: var(${cfg.colorVar});">${esc(t('confirmBtn'))}</button>
           </div>
         </form>
       `, { narrow: true, lockBackdrop: true });
 
-      const dateInput = document.getElementById('onlyReleaseDateInput');
-      const errEl = document.getElementById('releaseDateErr');
+      const dateInput = document.getElementById('onlyStatusDateInput');
+      const errEl = document.getElementById('statusDateErr');
       dateInput.focus();
 
       dateInput.addEventListener('input', () => {
         if (dateInput.value) errEl.classList.add('hidden');
       });
 
-      document.getElementById('btnCancelReleaseModal').onclick = () => {
+      document.getElementById('btnCancelStatusDateModal').onclick = () => {
         closeModal();
         render();
       };
 
-      document.getElementById('releaseDateOnlyForm').onsubmit = (e) => {
+      document.getElementById('statusDateOnlyForm').onsubmit = (e) => {
         e.preventDefault();
         const val = dateInput.value.trim();
         if (!val) {
@@ -2106,13 +2136,16 @@
           dateInput.focus();
           return;
         }
-        feat.status = 'released';
-        feat.releaseDate = val;
-        feat.cancelReason = '';
+        feat.status = targetStatus;
+        feat[cfg.field] = val;
         saveState();
         closeModal();
         render();
       };
+    };
+
+    window.openReleaseDateModal = function(featId, prefillDate = '') {
+      openFeatureStatusDateModal(featId, 'released', prefillDate);
     };
 
     function openNewProjectModal() {
@@ -2156,7 +2189,6 @@
       if (proj.type !== 'work') return;
       const feat = featId ? proj.features.find(f => f.id === featId) : null;
       const statusVal = feat ? feat.status : defaultStatus;
-      const today = new Date().toISOString().slice(0, 10);
 
       openModal(`
         <h3 class="text-base font-semibold">${esc(feat ? t('editFeatureTitle') : t('createFeatureTitle'))}</h3>
@@ -2177,12 +2209,12 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('startDate'))}</label>
-              <input id="featStartInput" type="date" value="${esc(feat?.startDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+              <label id="featStartLabel" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(statusVal === 'testing' ? t('startDateInput') : t('startDate'))}</label>
+              <input id="featStartInput" type="date" value="${esc(feat?.startDate || '')}" ${statusVal === 'testing' ? 'required' : ''} class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(t('endDate'))}</label>
-              <input id="featEndInput" type="date" value="${esc(feat?.endDate || today)}" class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
+              <label id="featEndLabel" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">${esc(statusVal === 'test_done' ? t('endDateInput') : t('endDate'))}</label>
+              <input id="featEndInput" type="date" value="${esc(feat?.endDate || '')}" ${statusVal === 'test_done' ? 'required' : ''} class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm" />
             </div>
           </div>
           <div>
@@ -2200,6 +2232,10 @@
         const val = e.target.value;
         document.getElementById('releaseDateWrap').classList.toggle('hidden', val !== 'released');
         document.getElementById('featReleaseDateInput').required = (val === 'released');
+        document.getElementById('featStartInput').required = (val === 'testing');
+        document.getElementById('featStartLabel').textContent = val === 'testing' ? t('startDateInput') : t('startDate');
+        document.getElementById('featEndInput').required = (val === 'test_done');
+        document.getElementById('featEndLabel').textContent = val === 'test_done' ? t('endDateInput') : t('endDate');
       };
 
       document.getElementById('featureForm').onsubmit = (e) => {
@@ -2211,6 +2247,14 @@
         const endDate = document.getElementById('featEndInput').value;
         const description = document.getElementById('featDescInput').value.trim();
         if (!name) return;
+        if (status === 'testing' && !startDate) {
+          document.getElementById('featStartInput').focus();
+          return;
+        }
+        if (status === 'test_done' && !endDate) {
+          document.getElementById('featEndInput').focus();
+          return;
+        }
         if (status === 'released' && !releaseDate) {
           document.getElementById('featReleaseDateInput').focus();
           return;

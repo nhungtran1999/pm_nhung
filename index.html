@@ -521,13 +521,17 @@
       return (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
     }
 
+    const VALID_FEATURE_STATUSES = ['waiting_test', 'testing', 'test_done', 'released'];
+    function normalizeFeatureStatus(st) {
+      return VALID_FEATURE_STATUSES.includes(st) ? st : 'waiting_test';
+    }
+
     function getFeatureStatuses() {
       return [
         { id: 'waiting_test', label: t('waitingTestLabel'), short: t('waitingTestShort'), colorVar: '--warning', bgVar: '--wait-bg' },
         { id: 'testing', label: t('testingLabel'), short: t('testingShort'), colorVar: '--primary', bgVar: '--tint' },
         { id: 'test_done', label: t('testDoneLabel'), short: t('testDoneShort'), colorVar: '--success', bgVar: '--done-bg' },
-        { id: 'released', label: t('releasedLabel'), short: t('releasedShort'), colorVar: '--rel', bgVar: '--rel-bg' },
-        { id: 'cancelled', label: t('cancelledLabel'), short: t('cancelledShort'), colorVar: '--error', bgVar: '--err-bg' }
+        { id: 'released', label: t('releasedLabel'), short: t('releasedShort'), colorVar: '--rel', bgVar: '--rel-bg' }
       ];
     }
 
@@ -627,8 +631,8 @@
               {
                 id: 'feat_3',
                 name: 'Hotfix phí giao dịch nội địa',
-                status: 'cancelled',
-                cancelReason: 'Dev không qua test mà release thẳng lên production để xử lý sự cố khẩn cấp.',
+                status: 'released',
+                releaseDate: '2026-12-18',
                 startDate: '2026-12-14',
                 endDate: '2026-12-18',
                 description: 'Điều chỉnh công thức làm tròn phí từ 0.5% sang bậc thang.',
@@ -639,7 +643,7 @@
                     startDate: '2026-12-14',
                     endDate: '2026-12-16',
                     status: 'done',
-                    note: 'Đã deploy nóng trực tiếp, QA không cần chạy regression trên ticket này.',
+                    note: 'Đã deploy nóng trực tiếp lên production.',
                     subtasks: []
                   }
                 ]
@@ -699,6 +703,11 @@
         if (!raw) return getDefaultData();
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.projects)) return getDefaultData();
+        parsed.projects.forEach(p => {
+          (p.features || []).forEach(f => {
+            f.status = normalizeFeatureStatus(f.status);
+          });
+        });
         return parsed;
       } catch {
         return getDefaultData();
@@ -859,7 +868,6 @@
         const testing = proj.features.filter(f => f.status === 'testing').length;
         const done = proj.features.filter(f => f.status === 'test_done').length;
         const released = proj.features.filter(f => f.status === 'released').length;
-        const cancelled = proj.features.filter(f => f.status === 'cancelled').length;
         const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
         statsEl.innerHTML = `
           <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
@@ -871,8 +879,6 @@
           <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
           <span>•</span>
           <span style="color: var(--rel);" class="font-medium">${released} ${esc(t('releasedStat'))}</span>
-          <span>•</span>
-          <span class="text-[var(--error)] font-medium">${cancelled} ${esc(t('cancelledStat'))}</span>
           <span>•</span>
           <span>${totalTasks} Tasks</span>
         `;
@@ -994,12 +1000,12 @@
     // =========================================================================
     function renderWorkBoard(proj) {
       return `
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
           ${getFeatureStatuses().map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
               if (!state.searchQuery.trim()) return true;
-              return matchesSearch(f.name) || matchesSearch(f.description) || matchesSearch(f.cancelReason) || (f.tasks || []).some(taskMatches);
+              return matchesSearch(f.name) || matchesSearch(f.description) || (f.tasks || []).some(taskMatches);
             });
 
             const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`work_${col.id}`]);
@@ -1047,7 +1053,6 @@
       const tasks = (feat.tasks || []).filter(taskMatches);
       const totalTasks = (feat.tasks || []).length;
       const doneTasks = (feat.tasks || []).filter(t => t.status === 'done').length;
-      const hasCancelBanner = feat.status === 'cancelled' && !!feat.cancelReason;
       const hasReleaseBanner = feat.status === 'released' && !!feat.releaseDate;
 
       return `
@@ -1087,13 +1092,6 @@
               <span><span class="font-bold">${esc(t('releaseDateLabel'))}</span> ${esc(formatDateFull(feat.releaseDate))}</span>
               <svg class="w-3 h-3 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
-          ` : ''}
-
-          <!-- Cancellation Reason Banner (always visible if cancelled) -->
-          ${hasCancelBanner ? `
-            <div class="text-xs rounded-xl px-3 py-2 whitespace-pre-wrap break-words" style="background: var(--err-bg); color: var(--err);">
-              <span class="font-bold">${esc(t('cancelReasonLabel'))}</span> ${esc(feat.cancelReason)}
-            </div>
           ` : ''}
 
           <!-- Expanded Feature Body: Description & Nested Tasks -->
@@ -1495,7 +1493,7 @@
         (proj.features || []).forEach(f => {
           const tasksInFeat = f.tasks || [];
           const doneTasks = tasksInFeat.filter(tk => tk.status === 'done').length;
-          const noteText = f.status === 'cancelled' && f.cancelReason ? `Lý do cancelled: ${f.cancelReason}` : (f.description || '');
+          const noteText = f.description || '';
           const hasNote = Boolean(noteText && noteText.trim());
           const hasChildrenToCollapse = allowHierarchyCollapse && tasksInFeat.length > 0;
           const isFeatExpanded = state.expandedFeatures[f.id] !== false;
@@ -1512,7 +1510,7 @@
             endDate: f.endDate,
             status: f.status,
             releaseDate: f.releaseDate || '',
-            done: f.status === 'test_done' || f.status === 'released' || f.status === 'cancelled',
+            done: f.status === 'test_done' || f.status === 'released',
             note: noteText,
             hasNote,
             childCount: tasksInFeat.length,
@@ -1870,10 +1868,6 @@
         openReleaseDateModal(featId, '');
         return;
       }
-      if (newStatus === 'cancelled' && !feat.cancelReason) {
-        openFeatureModal(featId, 'cancelled');
-        return;
-      }
       feat.status = newStatus;
       saveState();
       render();
@@ -2161,7 +2155,7 @@
       const proj = getActiveProject();
       if (proj.type !== 'work') return;
       const feat = featId ? proj.features.find(f => f.id === featId) : null;
-      const statusVal = feat ? (defaultStatus === 'cancelled' ? 'cancelled' : feat.status) : defaultStatus;
+      const statusVal = feat ? feat.status : defaultStatus;
       const today = new Date().toISOString().slice(0, 10);
 
       openModal(`
@@ -2180,10 +2174,6 @@
           <div id="releaseDateWrap" class="${statusVal === 'released' ? '' : 'hidden'}">
             <label class="block text-xs font-medium mb-1" style="color: var(--rel);">${esc(t('releaseDateInput'))}</label>
             <input id="featReleaseDateInput" type="date" value="${esc(feat?.releaseDate || '')}" ${statusVal === 'released' ? 'required' : ''} class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2" style="--tw-ring-color: var(--rel);" />
-          </div>
-          <div id="cancelReasonWrap" class="${statusVal === 'cancelled' ? '' : 'hidden'}">
-            <label class="block text-xs font-medium text-[var(--error)] mb-1">${esc(t('cancelReasonInput'))}</label>
-            <input id="featCancelReasonInput" type="text" value="${esc(feat?.cancelReason || '')}" class="w-full bg-[var(--content)] border border-[var(--error)]/50 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--error)]" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -2208,7 +2198,6 @@
 
       document.getElementById('featStatusInput').onchange = (e) => {
         const val = e.target.value;
-        document.getElementById('cancelReasonWrap').classList.toggle('hidden', val !== 'cancelled');
         document.getElementById('releaseDateWrap').classList.toggle('hidden', val !== 'released');
         document.getElementById('featReleaseDateInput').required = (val === 'released');
       };
@@ -2218,7 +2207,6 @@
         const name = document.getElementById('featNameInput').value.trim();
         const status = document.getElementById('featStatusInput').value;
         const releaseDate = status === 'released' ? document.getElementById('featReleaseDateInput').value.trim() : (feat?.releaseDate || '');
-        const cancelReason = status === 'cancelled' ? document.getElementById('featCancelReasonInput').value.trim() : '';
         const startDate = document.getElementById('featStartInput').value;
         const endDate = document.getElementById('featEndInput').value;
         const description = document.getElementById('featDescInput').value.trim();
@@ -2229,10 +2217,10 @@
         }
 
         if (feat) {
-          Object.assign(feat, { name, status, releaseDate, cancelReason, startDate, endDate, description });
+          Object.assign(feat, { name, status, releaseDate, startDate, endDate, description });
         } else {
           const newId = uid('feat');
-          proj.features.push({ id: newId, name, status, releaseDate, cancelReason, startDate, endDate, description, tasks: [] });
+          proj.features.push({ id: newId, name, status, releaseDate, startDate, endDate, description, tasks: [] });
           state.expandedFeatures[newId] = true;
         }
         saveState();
@@ -2399,8 +2387,7 @@
             }
           });
           feats.forEach(f => {
-            const hasCancelNote = Boolean(f.status === 'cancelled' && f.cancelReason && f.cancelReason.trim());
-            const hasFeatureInfo = Boolean((f.description && f.description.trim()) || hasCancelNote || (f.tasks && f.tasks.length > 0));
+            const hasFeatureInfo = Boolean((f.description && f.description.trim()) || (f.tasks && f.tasks.length > 0));
             if (hasFeatureInfo) checks.push(!!state.expandedFeatures[f.id]);
             (f.tasks || []).forEach(task => {
               const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
@@ -2464,10 +2451,10 @@
 
         if (proj.type === 'work') {
           (proj.features || []).forEach(f => {
-            const featDone = f.status === 'test_done' || f.status === 'released' || f.status === 'cancelled';
+            const featDone = f.status === 'test_done' || f.status === 'released';
             const showFeat = filter !== 'task' && filter !== 'subtask' && !(filter === 'incomplete' && featDone);
             if (showFeat) {
-              const noteText = f.status === 'cancelled' && f.cancelReason ? f.cancelReason : (f.description || '');
+              const noteText = f.description || '';
               const hasNote = Boolean(noteText && noteText.trim());
               const hasChildren = allowHierarchyCollapse && Boolean(f.tasks && f.tasks.length > 0);
               if (hasChildren || hasNote) checks.push(state.expandedFeatures[f.id] !== false);
@@ -2497,8 +2484,7 @@
           state.collapsedColumns[`work_${col.id}`] = feats.length === 0 ? false : !hasItems;
         });
         feats.forEach(f => {
-          const hasCancelNote = Boolean(f.status === 'cancelled' && f.cancelReason && f.cancelReason.trim());
-          const hasFeatureInfo = Boolean((f.description && f.description.trim()) || hasCancelNote || (f.tasks && f.tasks.length > 0));
+          const hasFeatureInfo = Boolean((f.description && f.description.trim()) || (f.tasks && f.tasks.length > 0));
           state.expandedFeatures[f.id] = hasFeatureInfo;
           (f.tasks || []).forEach(task => {
             const hasSubtasks = Boolean(task.subtasks && task.subtasks.length > 0);
@@ -2636,7 +2622,7 @@ function doPost(e) {
         projects.push([p.id, p.name, p.type]);
         if (p.type === 'work') {
           (p.features || []).forEach(f => {
-            const extraMeta = f.status === 'released' ? (f.releaseDate || '') : (f.cancelReason || '');
+            const extraMeta = f.status === 'released' ? (f.releaseDate || '') : '';
             features.push([f.id, p.id, f.name, f.status, extraMeta, f.startDate || '', f.endDate || '', f.description || '']);
             (f.tasks || []).forEach(t => {
               tasks.push([t.id, p.id, f.id, t.title, t.startDate || '', t.endDate || '', t.status, t.note || '']);
@@ -2664,13 +2650,12 @@ function doPost(e) {
       });
       const featMap = {};
       (data.features || []).forEach(f => {
-        const status = f.status || 'waiting_test';
+        const status = normalizeFeatureStatus(f.status);
         const isRel = status === 'released';
         const rawRel = f.releaseDate || (isRel ? f.cancelReason : '');
         const feat = {
           id: String(f.id), name: String(f.name), status,
           releaseDate: rawRel ? String(rawRel).slice(0, 10) : '',
-          cancelReason: isRel ? '' : (f.cancelReason || ''),
           startDate: String(f.startDate || '').slice(0, 10),
           endDate: String(f.endDate || '').slice(0, 10), description: f.description || '', tasks: []
         };

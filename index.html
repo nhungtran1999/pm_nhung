@@ -24,6 +24,7 @@
       --border: #DDE2EB; --line: #C3CBD9; --text: #1B2130; --muted: #566074;
       --accent: #3F56C9; --on-accent: #FFFFFF; --tint: #E6EAFC;
       --wait: #855300; --wait-bg: #FDF0D6; --done: #1B6B47; --done-bg: #DDF3E7;
+      --rel: #6D28D9; --rel-bg: #EFE9FE;
       --err: #C83A3A; --err-bg: #FCE8E8;
 
       --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
@@ -38,6 +39,7 @@
       --border: #2B3242; --line: #3A4356; --text: #E9ECF3; --muted: #A0A9BA;
       --accent: #93A8FF; --on-accent: #10162B; --tint: #262F4D;
       --wait: #F2BC66; --wait-bg: #352B1B; --done: #74D3A2; --done-bg: #19322A;
+      --rel: #C4B5FD; --rel-bg: #292145;
       --err: #F87171; --err-bg: #351D22;
 
       --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
@@ -52,6 +54,7 @@
       --border: #B5AEA1; --line: #9E9688; --text: #1A2129; --muted: #434D59;
       --accent: #1B5A94; --on-accent: #F7F5F0; --tint: #D6E1EC;
       --wait: #855300; --wait-bg: #EDE1C5; --done: #1D6B4C; --done-bg: #CFE5DA;
+      --rel: #583B8A; --rel-bg: #DFD7EC;
       --err: #A33333; --err-bg: #EED5D5;
 
       --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
@@ -110,7 +113,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-[var(--bar)] border-b border-[var(--border)]">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1720px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand & Project Selector -->
       <div class="flex flex-wrap items-center gap-3 min-w-0">
         <div class="flex items-center gap-2.5">
@@ -182,7 +185,7 @@
 
   <!-- Sub-toolbar: Search, Stats & Quick Controls -->
   <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-4 sm:px-6 py-2.5">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div id="projectStats" class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]"></div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -201,7 +204,7 @@
   </div>
 
   <!-- Main Workspace Content -->
-  <main id="mainContainer" class="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 overflow-x-hidden">
+  <main id="mainContainer" class="flex-1 max-w-[1720px] w-full mx-auto p-4 sm:p-6 overflow-x-hidden">
   </main>
 
   <!-- Modal Backdrop -->
@@ -231,8 +234,12 @@
         resetSample: 'Reset mẫu',
         waitingTestLabel: 'Feature đang chờ test',
         waitingTestShort: 'Đang chờ test',
+        testingLabel: 'Feature đang test',
+        testingShort: 'Đang test',
         testDoneLabel: 'Feature test done (chưa release)',
         testDoneShort: 'Test done • Chưa release',
+        releasedLabel: 'Feature đã release',
+        releasedShort: 'Đã release',
         cancelledLabel: 'Feature bị cancelled',
         cancelledShort: 'Cancelled',
         todo: 'Cần làm',
@@ -255,7 +262,9 @@
         completed: 'hoàn thành',
         subtasksWord: 'Task con',
         waitingShortStat: 'Chờ test',
+        testingStat: 'Đang test',
         testDoneStat: 'Test done',
+        releasedStat: 'Đã release',
         cancelledStat: 'Cancelled',
         tlWorkCol: 'Feature & Task trực thuộc',
         tlInternalCol: 'Task & Task con (Internal)',
@@ -319,8 +328,12 @@
         resetSample: 'Reset demo',
         waitingTestLabel: 'Waiting for Test',
         waitingTestShort: 'Waiting Test',
+        testingLabel: 'Testing',
+        testingShort: 'Testing',
         testDoneLabel: 'Test Done (Unreleased)',
         testDoneShort: 'Test Done • Unreleased',
+        releasedLabel: 'Released',
+        releasedShort: 'Released',
         cancelledLabel: 'Cancelled',
         cancelledShort: 'Cancelled',
         todo: 'To Do',
@@ -343,7 +356,9 @@
         completed: 'done',
         subtasksWord: 'Subtasks',
         waitingShortStat: 'Waiting Test',
+        testingStat: 'Testing',
         testDoneStat: 'Test Done',
+        releasedStat: 'Released',
         cancelledStat: 'Cancelled',
         tlWorkCol: 'Feature & Tasks',
         tlInternalCol: 'Tasks & Subtasks (Internal)',
@@ -407,8 +422,12 @@
         resetSample: '重置示例',
         waitingTestLabel: '待测试功能',
         waitingTestShort: '待测试',
+        testingLabel: '测试中功能',
+        testingShort: '测试中',
         testDoneLabel: '测试完成（未发布）',
         testDoneShort: '测试完成 • 未发布',
+        releasedLabel: '已发布功能',
+        releasedShort: '已发布',
         cancelledLabel: '已取消功能',
         cancelledShort: '已取消',
         todo: '待办',
@@ -431,7 +450,9 @@
         completed: '已完成',
         subtasksWord: '子任务',
         waitingShortStat: '待测试',
+        testingStat: '测试中',
         testDoneStat: '测试完成',
+        releasedStat: '已发布',
         cancelledStat: '已取消',
         tlWorkCol: '功能与关联任务',
         tlInternalCol: '任务与子任务（内部）',
@@ -490,9 +511,11 @@
 
     function getFeatureStatuses() {
       return [
-        { id: 'waiting_test', label: t('waitingTestLabel'), short: t('waitingTestShort'), colorVar: '--warning' },
-        { id: 'test_done', label: t('testDoneLabel'), short: t('testDoneShort'), colorVar: '--success' },
-        { id: 'cancelled', label: t('cancelledLabel'), short: t('cancelledShort'), colorVar: '--error' }
+        { id: 'waiting_test', label: t('waitingTestLabel'), short: t('waitingTestShort'), colorVar: '--warning', bgVar: '--wait-bg' },
+        { id: 'testing', label: t('testingLabel'), short: t('testingShort'), colorVar: '--primary', bgVar: '--tint' },
+        { id: 'test_done', label: t('testDoneLabel'), short: t('testDoneShort'), colorVar: '--success', bgVar: '--done-bg' },
+        { id: 'released', label: t('releasedLabel'), short: t('releasedShort'), colorVar: '--rel', bgVar: '--rel-bg' },
+        { id: 'cancelled', label: t('cancelledLabel'), short: t('cancelledShort'), colorVar: '--error', bgVar: '--err-bg' }
       ];
     }
 
@@ -821,7 +844,9 @@
       if (proj.type === 'work') {
         const totalFeat = proj.features.length;
         const waiting = proj.features.filter(f => f.status === 'waiting_test').length;
+        const testing = proj.features.filter(f => f.status === 'testing').length;
         const done = proj.features.filter(f => f.status === 'test_done').length;
+        const released = proj.features.filter(f => f.status === 'released').length;
         const cancelled = proj.features.filter(f => f.status === 'cancelled').length;
         const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
         statsEl.innerHTML = `
@@ -829,7 +854,11 @@
           <span>•</span>
           <span class="text-[var(--warning)] font-medium">${waiting} ${esc(t('waitingShortStat'))}</span>
           <span>•</span>
+          <span class="text-[var(--primary)] font-medium">${testing} ${esc(t('testingStat'))}</span>
+          <span>•</span>
           <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
+          <span>•</span>
+          <span style="color: var(--rel);" class="font-medium">${released} ${esc(t('releasedStat'))}</span>
           <span>•</span>
           <span class="text-[var(--error)] font-medium">${cancelled} ${esc(t('cancelledStat'))}</span>
           <span>•</span>
@@ -962,7 +991,7 @@
     // =========================================================================
     function renderWorkBoard(proj) {
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
           ${getFeatureStatuses().map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
@@ -971,7 +1000,7 @@
             });
 
             const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`work_${col.id}`]);
-            const pillBgVar = col.id === 'waiting_test' ? '--wait-bg' : col.id === 'test_done' ? '--done-bg' : '--err-bg';
+            const pillBgVar = col.bgVar || '--raised';
 
             return `
               <section ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
@@ -1467,7 +1496,7 @@
             startDate: f.startDate,
             endDate: f.endDate,
             status: f.status,
-            done: f.status === 'test_done' || f.status === 'cancelled',
+            done: f.status === 'test_done' || f.status === 'released' || f.status === 'cancelled',
             note: noteText,
             hasNote,
             childCount: tasksInFeat.length,
@@ -2331,7 +2360,7 @@
 
         if (proj.type === 'work') {
           (proj.features || []).forEach(f => {
-            const featDone = f.status === 'test_done' || f.status === 'cancelled';
+            const featDone = f.status === 'test_done' || f.status === 'released' || f.status === 'cancelled';
             const showFeat = filter !== 'task' && filter !== 'subtask' && !(filter === 'incomplete' && featDone);
             if (showFeat) {
               const noteText = f.status === 'cancelled' && f.cancelReason ? f.cancelReason : (f.description || '');
@@ -2390,14 +2419,9 @@
     }
 
     function collapseAllItems(proj) {
-      state.collapsedColumns = {
-        work_waiting_test: true,
-        work_test_done: true,
-        work_cancelled: true,
-        internal_todo: true,
-        internal_in_progress: true,
-        internal_done: true
-      };
+      state.collapsedColumns = {};
+      getFeatureStatuses().forEach(col => { state.collapsedColumns[`work_${col.id}`] = true; });
+      getTaskStatuses().forEach(col => { state.collapsedColumns[`internal_${col.id}`] = true; });
       state.expandedFeatures = {};
       state.expandedTasks = {};
       state.expandedSubtasks = {};

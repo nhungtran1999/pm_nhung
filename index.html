@@ -932,11 +932,8 @@
           <!-- Expanded Task Info: Note + Subtasks Collapse Button -->
           ${isExpanded ? `
             <div class="space-y-2.5">
-              <!-- Note của task -->
-              <div class="text-xs text-[var(--muted)] bg-[var(--surface)] border border-[var(--border)] rounded-xl p-3">
-                <div class="font-bold text-[var(--text)] mb-1">${esc(t('noteLabel'))}</div>
-                <div class="whitespace-pre-wrap break-words leading-relaxed">${task.note ? formatNoteHtml(task.note) : `<span class="italic">${esc(t('noNote'))}</span>`}</div>
-              </div>
+              <!-- Note của task (không đóng khung) -->
+              ${task.note ? `<div class="text-xs text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(task.note)}</div>` : ''}
 
               <!-- Nút Collapse các task con (nếu có) + Thêm task con -->
               <div class="flex flex-wrap items-center justify-between gap-2">

@@ -1699,7 +1699,12 @@
                           }
                           <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                              <div ${subEditAttrs} class="font-semibold text-[var(--foreground)] ${it.kind === 'subtask' ? 'cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition' : ''} ${it.kind === 'subtask' && it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>
+                              ${it.kind === 'subtask'
+                                ? `<div ${subEditAttrs} class="font-semibold text-[var(--foreground)] cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition ${it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>`
+                                : it.canToggle
+                                  ? `<button type="button" onclick="${toggleAction}" class="text-left font-semibold text-[var(--foreground)] hover:text-[var(--accent)] transition cursor-pointer break-words">${esc(it.title)}</button>`
+                                  : `<div class="font-semibold text-[var(--foreground)] break-words">${esc(it.title)}</div>`
+                              }
                               ${childCountBadge}
                               ${releaseBadge}
                             </div>

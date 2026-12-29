@@ -2415,16 +2415,30 @@
           dateInput.focus();
           return;
         }
+        const prevStatus = feat.status;
         feat.status = targetStatus;
         feat[cfg.field] = val;
         if (cfg.field === 'startDate' || cfg.field === 'endDate') {
           feat.endDate = ensureEndDateAfterStart(feat.startDate, feat.endDate);
+        }
+        if (prevStatus === 'testing' && targetStatus === 'test_done') {
+          markFeatureChildrenDone(feat);
         }
         saveState();
         closeModal();
         render();
       };
     };
+
+    function markFeatureChildrenDone(feat) {
+      if (!feat || !Array.isArray(feat.tasks)) return;
+      feat.tasks.forEach(task => {
+        task.status = 'done';
+        if (Array.isArray(task.subtasks)) {
+          task.subtasks.forEach(sub => { sub.done = true; });
+        }
+      });
+    }
 
     window.openReleaseDateModal = function(featId, prefillDate = '') {
       openFeatureStatusDateModal(featId, 'released', prefillDate);
@@ -2556,7 +2570,11 @@
         }
 
         if (feat) {
+          const prevStatus = feat.status;
           Object.assign(feat, { name, status, releaseDate, startDate, endDate, description });
+          if (prevStatus === 'testing' && status === 'test_done') {
+            markFeatureChildrenDone(feat);
+          }
         } else {
           const newId = uid('feat');
           proj.features.push({ id: newId, name, status, releaseDate, startDate, endDate, description, tasks: [] });

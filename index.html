@@ -189,6 +189,60 @@
     html[data-theme="started"] .default-empty,
     html[data-theme="started_dark"] .default-empty { display: none; }
     .started-only-empty { display: none; }
+
+    /* Everforest Theme */
+    html[data-theme="everforest"] {
+      --bg: #2D353B; --bar: #272E33; --surface: #343F44; --raised: #3D484D;
+      --border: #475258; --line: #56635F; --text: #D3C6AA; --muted: #859289;
+      --accent: #7FBBB3; --on-accent: #232A2E; --tint: #3A4B4B;
+      --wait: #DBBC7F; --wait-bg: #3D3829; --done: #A7C080; --done-bg: #2E3B2F;
+      --rel: #D699B6; --rel-bg: #3E313D;
+      --err: #E67E80; --err-bg: #422E31;
+
+      --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
+      --task-bg: var(--raised); --task-border: var(--border); --content: var(--raised);
+      --card-border: var(--border); --foreground: var(--text); --muted-foreground: var(--muted);
+      --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
+      --success: var(--done); --warning: var(--wait); --error: var(--err);
+      color-scheme: dark;
+    }
+    html[data-theme="everforest"] .work-col,
+    html[data-theme="everforest"] .internal-col {
+      background: #30393F;
+      border: 1px solid #475258;
+      padding: 14px;
+      border-radius: 18px;
+    }
+    html[data-theme="everforest"] .feat-card {
+      background: #343F44;
+      border-color: #475258;
+    }
+    html[data-theme="everforest"] .feat-card:hover {
+      border-color: #56635F;
+    }
+    html[data-theme="everforest"] .task-card {
+      background: transparent;
+      border: none;
+      border-left: 3px solid #475258;
+      border-radius: 0;
+      padding: 4px 4px 4px 12px;
+      box-shadow: none;
+    }
+    html[data-theme="everforest"] .task-card.task-status-done { border-left-color: #A7C080; }
+    html[data-theme="everforest"] .task-card.task-status-in_progress { border-left-color: #7FBBB3; }
+    html[data-theme="everforest"] .task-card.task-status-todo { border-left-color: #DBBC7F; }
+    html[data-theme="everforest"] .feat-title { color: #D3C6AA !important; }
+    html[data-theme="everforest"] .task-title { color: #A7C080 !important; }
+    html[data-theme="everforest"] .subtask-title { color: #859289 !important; }
+    html[data-theme="everforest"] .add-feat-btn {
+      background: #343F44;
+      border-color: #475258;
+      color: #859289;
+    }
+    html[data-theme="everforest"] .add-feat-btn:hover {
+      background: #3D484D;
+      color: #D3C6AA;
+    }
     .eris-tab-active {
       background: var(--tint);
       color: var(--accent) !important;
@@ -273,6 +327,7 @@
           <option value="light">☀️ Light</option>
           <option value="started">✨ Started</option>
           <option value="started_dark">🌌 Started Dark</option>
+          <option value="everforest">🌲 Everforest</option>
         </select>
 
         <!-- View Mode Toggle -->
@@ -1249,7 +1304,7 @@
                           title="${esc(t('dblClickEditSubtask'))}"
                           ondblclick="startEditSubtask(this, '${task.id}', '${featureId || ''}', '${sub.id}')"
                           onclick="handleSubtaskTap(event, this, '${task.id}', '${featureId || ''}', '${sub.id}')"
-                          class="${sub.done ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'} break-words cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(sub.title)}</span>
+                          class="subtask-title ${sub.done ? 'line-through text-[var(--muted)]' : 'text-[var(--text)]'} break-words cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(sub.title)}</span>
                       </div>
                       <button type="button" onclick="deleteSubtask('${task.id}', '${featureId || ''}', '${sub.id}')" title="Delete" class="text-[var(--muted)] hover:text-[var(--err)] px-1 transition shrink-0">
                         ×
@@ -1535,7 +1590,7 @@
             <button type="button" onclick="toggleFeatureExpand('${feat.id}')" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
               <span class="text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0 w-3.5 text-center">${isExpanded ? '▾' : '▸'}</span>
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-[var(--primary)] truncate group-hover:underline">${esc(feat.name)}</div>
+                <div class="text-xs font-bold text-[var(--primary)] truncate group-hover:underline feat-title">${esc(feat.name)}</div>
                 <div class="flex items-center gap-1.5 text-xs font-medium">
                   <span style="color: var(${stMeta.colorVar});">${esc(statusWithRel)}</span>
                   <span class="text-[var(--muted-foreground)] tabular-nums">• ${doneTasks}/${tasks.length} Task</span>
@@ -1546,7 +1601,7 @@
             <div class="flex items-center gap-2 text-left min-w-0 flex-1">
               <span class="w-3.5 shrink-0"></span>
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-[var(--primary)] truncate">${esc(feat.name)}</div>
+                <div class="text-xs font-bold text-[var(--primary)] truncate feat-title">${esc(feat.name)}</div>
                 <div class="text-xs font-medium" style="color: var(${stMeta.colorVar});">${esc(statusWithRel)}</div>
               </div>
             </div>
@@ -1615,7 +1670,7 @@
                     title="${esc(t('dblClickEditSubtask'))}"
                     ondblclick="startEditSubtask(this, '${task.id}', '${feat.id}', '${s.id}')"
                     onclick="handleSubtaskTap(event, this, '${task.id}', '${feat.id}', '${s.id}')"
-                    class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
+                    class="subtask-title ${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
                 </div>
                 <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
                   ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
@@ -1677,7 +1732,7 @@
                   title="${esc(t('dblClickEditSubtask'))}"
                   ondblclick="startEditSubtask(this, '${task.id}', '', '${s.id}')"
                   onclick="handleSubtaskTap(event, this, '${task.id}', '', '${s.id}')"
-                  class="${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
+                  class="subtask-title ${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
               </div>
               <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
                 ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
@@ -1996,10 +2051,10 @@
                           <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                               ${it.kind === 'subtask'
-                                ? `<div ${subEditAttrs} class="font-semibold text-[var(--foreground)] cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition ${it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>`
+                                ? `<div ${subEditAttrs} class="subtask-title font-semibold text-[var(--foreground)] cursor-text select-none rounded hover:bg-[var(--raised)] px-1 -mx-1 transition ${it.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${esc(it.title)}</div>`
                                 : it.canToggle
-                                  ? `<button type="button" onclick="${toggleAction}" class="${it.kind === 'task' ? 'task-title ' : ''}text-left font-semibold text-[var(--foreground)] hover:text-[var(--accent)] transition cursor-pointer break-words">${esc(it.title)}</button>`
-                                  : `<div class="${it.kind === 'task' ? 'task-title ' : ''}font-semibold text-[var(--foreground)] break-words">${esc(it.title)}</div>`
+                                  ? `<button type="button" onclick="${toggleAction}" class="${it.kind === 'task' ? 'task-title ' : 'feat-title '}text-left font-semibold text-[var(--foreground)] hover:text-[var(--accent)] transition cursor-pointer break-words">${esc(it.title)}</button>`
+                                  : `<div class="${it.kind === 'task' ? 'task-title ' : 'feat-title '}font-semibold text-[var(--foreground)] break-words">${esc(it.title)}</div>`
                               }
                               ${childCountBadge}
                               ${releaseBadge}

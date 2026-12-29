@@ -1275,7 +1275,7 @@
             <!-- Collapsed preview: still show Note snippet & Subtask collapse pill if any -->
             ${(task.note || subs.length > 0) ? `
               <div class="flex flex-wrap items-center justify-between gap-2">
-                ${task.note ? `<p class="text-xs text-[var(--muted)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${esc(task.note)}</p>` : '<span></span>'}
+                ${task.note ? `<div class="text-xs text-[var(--muted)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${formatNoteHtml(task.note)}</div>` : '<span></span>'}
                 ${subs.length > 0 ? `
                   <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg shrink-0 transition hover:opacity-90"
                     style="background: var(${doneSubs === subs.length ? '--done-bg' : '--wait-bg'}); color: var(${doneSubs === subs.length ? '--done' : '--wait'});">

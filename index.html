@@ -129,6 +129,17 @@
     html[data-theme="started"] .task-card.task-status-done { border-left-color: #16A34A; }
     html[data-theme="started"] .task-card.task-status-in_progress { border-left-color: #7C3AED; }
     html[data-theme="started"] .task-card.task-status-todo { border-left-color: #0EA5E9; }
+    html[data-theme="started"] .subtask-list {
+      border-left: 2px solid #94A3B8;
+      padding-left: 10px;
+      margin-left: 2px;
+    }
+    html[data-theme="started"] .subtask-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 3px 4px;
+    }
     html[data-theme="started"] .task-select-done { background: #DCFCE7 !important; border-color: #BBF7D0 !important; color: #15803D !important; }
     html[data-theme="started"] .task-select-in_progress { background: #DBEAFE !important; border-color: #BFDBFE !important; color: #1D4ED8 !important; }
     html[data-theme="started"] .task-select-todo { background: #E0F2FE !important; border-color: #BAE6FD !important; color: #0369A1 !important; }
@@ -1241,9 +1252,9 @@
 
               <!-- Subtasks List -->
               ${subs.length > 0 && isSubExpanded ? `
-                <div class="space-y-1.5">
+                <div class="subtask-list space-y-1.5">
                   ${subs.map(sub => `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-[var(--surface)] border border-[var(--border)] px-3 py-2 rounded-lg">
+                    <div class="subtask-card flex items-center justify-between gap-2 text-xs bg-[var(--surface)] border border-[var(--border)] px-3 py-2 rounded-lg">
                       <div class="flex items-center gap-2 min-w-0 flex-1">
                         <input type="checkbox" ${sub.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${featureId || ''}', '${sub.id}')" class="accent-[var(--accent)] rounded cursor-pointer shrink-0" />
                         <span

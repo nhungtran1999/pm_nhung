@@ -836,6 +836,13 @@
         parsed.projects.forEach(p => {
           (p.features || []).forEach(f => {
             f.status = normalizeFeatureStatus(f.status);
+            f.endDate = ensureEndDateAfterStart(f.startDate, f.endDate);
+            (f.tasks || []).forEach(tk => {
+              tk.endDate = ensureEndDateAfterStart(tk.startDate, tk.endDate);
+            });
+          });
+          (p.tasks || []).forEach(tk => {
+            tk.endDate = ensureEndDateAfterStart(tk.startDate, tk.endDate);
           });
         });
         return parsed;
@@ -906,6 +913,24 @@
       const parts = iso.split('-');
       if (parts.length !== 3) return iso;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function addDaysIso(iso, days = 1) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      if (Number.isNaN(d.getTime())) return iso;
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function ensureEndDateAfterStart(startDate, endDate) {
+      if (startDate && endDate && endDate < startDate) {
+        return addDaysIso(startDate, 1);
+      }
+      return endDate;
     }
 
     function matchesSearch(text) {
@@ -2265,6 +2290,9 @@
         }
         feat.status = targetStatus;
         feat[cfg.field] = val;
+        if (cfg.field === 'startDate' || cfg.field === 'endDate') {
+          feat.endDate = ensureEndDateAfterStart(feat.startDate, feat.endDate);
+        }
         saveState();
         closeModal();
         render();
@@ -2355,13 +2383,23 @@
         </form>
       `);
 
+      const featStartEl = document.getElementById('featStartInput');
+      const featEndEl = document.getElementById('featEndInput');
+      const syncFeatEnd = () => {
+        if (featStartEl.value && featEndEl.value && featEndEl.value < featStartEl.value) {
+          featEndEl.value = addDaysIso(featStartEl.value, 1);
+        }
+      };
+      featStartEl.addEventListener('change', syncFeatEnd);
+      featEndEl.addEventListener('change', syncFeatEnd);
+
       document.getElementById('featStatusInput').onchange = (e) => {
         const val = e.target.value;
         document.getElementById('releaseDateWrap').classList.toggle('hidden', val !== 'released');
         document.getElementById('featReleaseDateInput').required = (val === 'released');
-        document.getElementById('featStartInput').required = (val === 'testing');
+        featStartEl.required = (val === 'testing');
         document.getElementById('featStartLabel').textContent = val === 'testing' ? t('startDateInput') : t('startDate');
-        document.getElementById('featEndInput').required = (val === 'test_done');
+        featEndEl.required = (val === 'test_done');
         document.getElementById('featEndLabel').textContent = val === 'test_done' ? t('endDateInput') : t('endDate');
       };
 
@@ -2370,16 +2408,16 @@
         const name = document.getElementById('featNameInput').value.trim();
         const status = document.getElementById('featStatusInput').value;
         const releaseDate = status === 'released' ? document.getElementById('featReleaseDateInput').value.trim() : (feat?.releaseDate || '');
-        const startDate = document.getElementById('featStartInput').value;
-        const endDate = document.getElementById('featEndInput').value;
+        const startDate = featStartEl.value;
+        const endDate = ensureEndDateAfterStart(startDate, featEndEl.value);
         const description = document.getElementById('featDescInput').value.trim();
         if (!name) return;
         if (status === 'testing' && !startDate) {
-          document.getElementById('featStartInput').focus();
+          featStartEl.focus();
           return;
         }
         if (status === 'test_done' && !endDate) {
-          document.getElementById('featEndInput').focus();
+          featEndEl.focus();
           return;
         }
         if (status === 'released' && !releaseDate) {
@@ -2463,12 +2501,22 @@
         </form>
       `);
 
+      const taskStartEl = document.getElementById('taskStartInput');
+      const taskEndEl = document.getElementById('taskEndInput');
+      const syncTaskEnd = () => {
+        if (taskStartEl.value && taskEndEl.value && taskEndEl.value < taskStartEl.value) {
+          taskEndEl.value = addDaysIso(taskStartEl.value, 1);
+        }
+      };
+      taskStartEl.addEventListener('change', syncTaskEnd);
+      taskEndEl.addEventListener('change', syncTaskEnd);
+
       document.getElementById('taskTitleInput').focus();
       document.getElementById('taskForm').onsubmit = (e) => {
         e.preventDefault();
         const title = document.getElementById('taskTitleInput').value.trim();
-        const startDate = document.getElementById('taskStartInput').value;
-        const endDate = document.getElementById('taskEndInput').value;
+        const startDate = taskStartEl.value;
+        const endDate = ensureEndDateAfterStart(startDate, taskEndEl.value);
         const status = document.getElementById('taskStatusInput').value;
         const note = document.getElementById('taskNoteInput').value.trim();
         if (!title) return;

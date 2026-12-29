@@ -121,49 +121,7 @@
       border-color: #E2E8F0;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    html[data-theme="started_dark"] {
-      --bg: #0D1117; --bar: #131822; --surface: #181E2B; --raised: #1F2636;
-      --border: #2A3346; --line: #3B465E; --text: #E6ECF5; --muted: #9AA5B8;
-      --accent: #60A5FA; --on-accent: #0B1220; --tint: #1E2D4A;
-      --wait: #F59E0B; --wait-bg: #332512; --done: #34D399; --done-bg: #133128;
-      --rel: #A78BFA; --rel-bg: #272042;
-      --err: #F87171; --err-bg: #351D22;
-
-      --background: var(--bg); --sidebar: var(--bar); --card: var(--surface);
-      --task-bg: var(--raised); --task-border: var(--border); --content: var(--raised);
-      --card-border: var(--border); --foreground: var(--text); --muted-foreground: var(--muted);
-      --placeholder: var(--muted); --primary: var(--accent); --primary-foreground: var(--on-accent);
-      --success: var(--done); --warning: var(--wait); --error: var(--err);
-      color-scheme: dark;
-    }
-    html[data-theme="started_dark"] .work-col,
-    html[data-theme="started_dark"] .internal-col {
-      padding: 14px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-    }
-    html[data-theme="started_dark"] .work-col-waiting_test { background: #1D1813; border-color: #42311D; }
-    html[data-theme="started_dark"] .work-col-testing { background: #121A29; border-color: #263B5E; }
-    html[data-theme="started_dark"] .work-col-test_done { background: #101E1A; border-color: #1F473A; }
-    html[data-theme="started_dark"] .work-col-released { background: #191628; border-color: #392E5C; }
-    html[data-theme="started_dark"] .internal-col-todo { background: #151923; border-color: #2A3346; }
-    html[data-theme="started_dark"] .internal-col-in_progress { background: #121A29; border-color: #263B5E; }
-    html[data-theme="started_dark"] .internal-col-done { background: #101E1A; border-color: #1F473A; }
-    html[data-theme="started_dark"] .work-col-waiting_test .feat-title { color: #FBBF24; }
-    html[data-theme="started_dark"] .work-col-testing .feat-title { color: #60A5FA; }
-    html[data-theme="started_dark"] .work-col-test_done .feat-title { color: #34D399; }
-    html[data-theme="started_dark"] .work-col-released .feat-title { color: #C4B5FD; }
-    html[data-theme="started_dark"] .work-col-waiting_test .add-feat-btn { border-color: #5C4326; color: #FBBF24; background: #17130F; }
-    html[data-theme="started_dark"] .work-col-testing .add-feat-btn { border-color: #314E7D; color: #60A5FA; background: #101624; }
-    html[data-theme="started_dark"] .work-col-test_done .add-feat-btn { border-color: #285C4B; color: #34D399; background: #0D1915; }
-    html[data-theme="started_dark"] .work-col-released .add-feat-btn { border-color: #4B3C7A; color: #C4B5FD; background: #151221; }
-    html[data-theme="started_dark"] .feat-card {
-      background: #181E2B;
-      border-color: #2A3346;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    }
-    html[data-theme="started"] .task-card,
-    html[data-theme="started_dark"] .task-card {
+    html[data-theme="started"] .task-card {
       background: transparent;
       border: none;
       border-left: 3px solid var(--border);
@@ -174,20 +132,12 @@
     html[data-theme="started"] .task-card.task-status-done { border-left-color: #16A34A; }
     html[data-theme="started"] .task-card.task-status-in_progress { border-left-color: #7C3AED; }
     html[data-theme="started"] .task-card.task-status-todo { border-left-color: #0EA5E9; }
-    html[data-theme="started_dark"] .task-card.task-status-done { border-left-color: #34D399; }
-    html[data-theme="started_dark"] .task-card.task-status-in_progress { border-left-color: #A78BFA; }
-    html[data-theme="started_dark"] .task-card.task-status-todo { border-left-color: #38BDF8; }
     html[data-theme="started"] .task-select-done { background: #DCFCE7 !important; border-color: #BBF7D0 !important; color: #15803D !important; }
     html[data-theme="started"] .task-select-in_progress { background: #DBEAFE !important; border-color: #BFDBFE !important; color: #1D4ED8 !important; }
     html[data-theme="started"] .task-select-todo { background: #E0F2FE !important; border-color: #BAE6FD !important; color: #0369A1 !important; }
-    html[data-theme="started_dark"] .task-select-done { background: #133128 !important; border-color: #225444 !important; color: #34D399 !important; }
-    html[data-theme="started_dark"] .task-select-in_progress { background: #1E2D4A !important; border-color: #2C436E !important; color: #60A5FA !important; }
-    html[data-theme="started_dark"] .task-select-todo { background: #15283B !important; border-color: #234261 !important; color: #38BDF8 !important; }
-    html[data-theme="started"] .started-only-empty,
-    html[data-theme="started_dark"] .started-only-empty { display: flex; }
-    html:not([data-theme="started"]):not([data-theme="started_dark"]) .started-only-empty { display: none; }
-    html[data-theme="started"] .default-empty,
-    html[data-theme="started_dark"] .default-empty { display: none; }
+    html[data-theme="started"] .started-only-empty { display: flex; }
+    html:not([data-theme="started"]) .started-only-empty { display: none; }
+    html[data-theme="started"] .default-empty { display: none; }
     .started-only-empty { display: none; }
 
     /* Everforest Theme */
@@ -326,7 +276,6 @@
           <option value="dark">🌙 Dark</option>
           <option value="light">☀️ Light</option>
           <option value="started">✨ Started</option>
-          <option value="started_dark">🌌 Started Dark</option>
           <option value="everforest">🌲 Everforest</option>
         </select>
 
@@ -2092,7 +2041,9 @@
     // MAIN RENDER
     // =========================================================================
     function applyTheme() {
-      const theme = state.theme || 'dark';
+      const validThemes = ['dark', 'light', 'started', 'everforest'];
+      const theme = validThemes.includes(state.theme) ? state.theme : 'dark';
+      if (state.theme !== theme) state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       const sel = document.getElementById('themeSelect');
       if (sel) sel.value = theme;

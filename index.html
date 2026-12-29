@@ -119,16 +119,29 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     html[data-theme="started"] .task-card {
+      position: relative;
       background: transparent;
       border: none;
-      border-left: 3px solid var(--border);
+      border-left: 3px solid var(--task-bar-color, var(--border));
       border-radius: 0;
-      padding: 4px 4px 4px 12px;
+      padding: 6px 4px 6px 12px;
       box-shadow: none;
     }
-    html[data-theme="started"] .task-card.task-status-done { border-left-color: #16A34A; }
-    html[data-theme="started"] .task-card.task-status-in_progress { border-left-color: #7C3AED; }
-    html[data-theme="started"] .task-card.task-status-todo { border-left-color: #0EA5E9; }
+    html[data-theme="started"] .task-card::before,
+    html[data-theme="started"] .task-card::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      width: 28px;
+      height: 2px;
+      background: var(--task-bar-color, var(--border));
+      pointer-events: none;
+    }
+    html[data-theme="started"] .task-card::before { top: 0; }
+    html[data-theme="started"] .task-card::after { bottom: 0; }
+    html[data-theme="started"] .task-card.task-status-done { --task-bar-color: #16A34A; }
+    html[data-theme="started"] .task-card.task-status-in_progress { --task-bar-color: #7C3AED; }
+    html[data-theme="started"] .task-card.task-status-todo { --task-bar-color: #0EA5E9; }
     html[data-theme="started"] .subtask-list {
       border-left: 2px solid #94A3B8;
       padding-left: 10px;

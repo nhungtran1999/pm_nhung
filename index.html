@@ -1361,7 +1361,7 @@
         const dd = String(d.getDate()).padStart(2, '0');
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const isWeekend = d.getDay() === 0 || d.getDay() === 6;
-        return `<div style="width:${dayWidth}px" class="shrink-0 text-center text-xs py-2 border-r border-[var(--border)]/60 tabular-nums ${isWeekend ? 'bg-[var(--content)]/60 text-[var(--muted-foreground)]' : 'text-[var(--muted-foreground)]'}">${dd}/${mm}</div>`;
+        return `<div style="width:${dayWidth}px" class="shrink-0 text-center text-xs py-2 border-r border-[var(--border)] tabular-nums ${isWeekend ? 'bg-[var(--content)]/60 text-[var(--muted-foreground)]' : 'text-[var(--muted-foreground)]'}">${dd}/${mm}</div>`;
       }).join('');
 
       let rowsHtml = '';
@@ -1425,7 +1425,7 @@
             const doneSubs = subs.filter(s => s.done).length;
 
             const tRow = `
-              <div class="flex border-b border-[var(--border)]/60 bg-[var(--card)] hover:bg-[var(--content)]/30 transition">
+              <div class="flex border-b border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]/30 transition">
                 <div class="w-64 sm:w-80 shrink-0 pl-7 pr-3 py-2 border-r border-[var(--border)] flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     ${hasSubs ? `
@@ -1456,7 +1456,7 @@
             `;
 
             const subRows = isSubExpanded ? subs.map(s => `
-              <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
+              <div class="flex border-b border-[var(--border)] bg-[var(--content)]/30">
                 <div class="w-64 sm:w-80 shrink-0 pl-12 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
                   <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '${feat.id}', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
                   <span
@@ -1518,7 +1518,7 @@
           `;
 
           const subRows = isSubExpanded ? subs.map(s => `
-            <div class="flex border-b border-[var(--border)]/50 bg-[var(--content)]/30">
+            <div class="flex border-b border-[var(--border)] bg-[var(--content)]/30">
               <div class="w-64 sm:w-80 shrink-0 pl-8 pr-3 py-1.5 border-r border-[var(--border)] flex items-center gap-2 text-xs">
                 <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtaskDone('${task.id}', '', '${s.id}')" class="accent-[var(--primary)] cursor-pointer shrink-0" />
                 <span
@@ -1739,7 +1739,7 @@
                   <th class="px-3.5 py-2.5 w-20 text-right">${esc(t('colAction'))}</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-[var(--border)]/70 text-xs">
+              <tbody class="divide-y divide-[var(--border)] text-xs">
                 ${filtered.length === 0 ? `
                   <tr>
                     <td colspan="6" class="px-4 py-8 text-center text-[var(--muted-foreground)]">${esc(t('listEmpty'))}</td>

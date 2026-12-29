@@ -985,7 +985,7 @@
       return `
         <div class="relative flex items-center">
           <input id="${id}" type="text" inputmode="numeric" autocomplete="off"
-            placeholder="dd/mm/yyyy" maxlength="10" value="${esc(displayVal)}"
+            placeholder="dd/mm/yyyy" maxlength="16" value="${esc(displayVal)}"
             ${opts.required ? 'required' : ''}
             class="w-full bg-[var(--content)] border border-[var(--border)] rounded-lg pl-3 pr-9 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] tabular-nums"
             ${ringStyle} />
@@ -1022,40 +1022,40 @@
       const picker = document.getElementById(id + '_picker');
       if (!el) return;
 
-      el.addEventListener('input', (e) => {
-        const prevLen = el.dataset.prevLen ? parseInt(el.dataset.prevLen, 10) : 0;
+      const syncValue = (autoCompleteYear = false, formatDisplay = false) => {
         const raw = el.value;
-        const digits = raw.replace(/\D/g, '').slice(0, 8);
-        const isDeleting = raw.length < prevLen;
-        let formatted = digits;
-        if (digits.length > 4) {
-          formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-        } else if (digits.length > 2) {
-          formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-        } else if (digits.length === 2 && !isDeleting) {
-          formatted = `${digits}/`;
+        const iso = parseDisplayDateToIso(raw, autoCompleteYear);
+        if (formatDisplay && iso) {
+          el.value = isoToDisplayDate(iso);
         }
-        el.value = formatted;
-        el.dataset.prevLen = String(formatted.length);
-
-        const iso = parseDisplayDateToIso(formatted, false);
         if (picker) picker.value = iso;
-        if (onChangeIso && (iso || formatted === '')) onChangeIso(iso);
+        if (onChangeIso && (iso || raw.trim() === '')) onChangeIso(iso);
+      };
+
+      el.addEventListener('input', (e) => {
+        if (e.isComposing) return;
+        const raw = el.value;
+        const digits = raw.replace(/\D/g, '');
+        const atEnd = el.selectionStart === raw.length && el.selectionEnd === raw.length;
+        const iso = parseDisplayDateToIso(raw, false);
+        if (iso && digits.length === 8 && atEnd) {
+          el.value = isoToDisplayDate(iso);
+        }
+        if (picker) picker.value = iso;
+        if (onChangeIso && (iso || raw.trim() === '')) onChangeIso(iso);
+      });
+
+      el.addEventListener('compositionend', () => {
+        syncValue(false, false);
       });
 
       el.addEventListener('blur', () => {
-        const iso = parseDisplayDateToIso(el.value, true);
-        if (iso) {
-          el.value = isoToDisplayDate(iso);
-          if (picker) picker.value = iso;
-          if (onChangeIso) onChangeIso(iso);
-        }
+        syncValue(true, true);
       });
 
       if (picker) {
         picker.addEventListener('change', () => {
           el.value = isoToDisplayDate(picker.value);
-          el.dataset.prevLen = String(el.value.length);
           if (onChangeIso) onChangeIso(picker.value);
         });
       }

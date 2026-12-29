@@ -49,6 +49,12 @@
       --success: var(--done); --warning: var(--wait); --error: var(--err);
       color-scheme: dark;
     }
+    html[data-theme="light"] .task-card {
+      background: #E9EEF6;
+    }
+    html[data-theme="dark"] .task-card {
+      background: #283042;
+    }
     html[data-theme="started"] {
       --bg: #F3F5FA; --bar: #FFFFFF; --surface: #FFFFFF; --raised: #F8FAFC;
       --border: #E2E8F0; --line: #CBD5E1; --text: #0F172A; --muted: #64748B;

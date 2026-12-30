@@ -2185,6 +2185,12 @@
       if (!feat) return;
       if (newStatus === 'testing') {
         if (feat.status === 'testing') return;
+        if (feat.status === 'test_done' || feat.status === 'released') {
+          feat.status = 'testing';
+          saveState();
+          render();
+          return;
+        }
         openFeatureStatusDateModal(featId, 'testing', '');
         return;
       }
@@ -2563,10 +2569,11 @@
 
       document.getElementById('featStatusInput').onchange = (e) => {
         const val = e.target.value;
+        const requireStart = val === 'testing' && !(feat && (feat.status === 'test_done' || feat.status === 'released'));
         document.getElementById('releaseDateWrap').classList.toggle('hidden', val !== 'released');
         document.getElementById('featReleaseDateInput').required = (val === 'released');
-        featStartEl.required = (val === 'testing');
-        document.getElementById('featStartLabel').textContent = val === 'testing' ? t('startDateInput') : t('startDate');
+        featStartEl.required = requireStart;
+        document.getElementById('featStartLabel').textContent = requireStart ? t('startDateInput') : t('startDate');
         featEndEl.required = (val === 'test_done');
         document.getElementById('featEndLabel').textContent = val === 'test_done' ? t('endDateInput') : t('endDate');
       };
@@ -2580,7 +2587,8 @@
         const endDate = ensureEndDateAfterStart(startDate, getDateInputIso('featEndInput'));
         const description = document.getElementById('featDescInput').value.trim();
         if (!name) return;
-        if (status === 'testing' && !startDate) {
+        const requireStart = status === 'testing' && !(feat && (feat.status === 'test_done' || feat.status === 'released'));
+        if (requireStart && !startDate) {
           featStartEl.focus();
           return;
         }

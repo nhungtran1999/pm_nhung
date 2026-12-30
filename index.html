@@ -1307,7 +1307,7 @@
     // =========================================================================
     function renderWorkBoard(proj) {
       return `
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
           ${getFeatureStatuses().map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
@@ -1338,34 +1338,36 @@
             `;
 
             return `
-              <section ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
-                class="work-col work-col-${col.id} flex flex-col min-w-0 space-y-3 rounded-2xl transition">
-                <!-- Clean Minimal Column Header -->
-                <button type="button" onclick="toggleColumnCollapse('work_${col.id}')"
-                  class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
-                    <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
-                    <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
-                      ${features.length}
-                    </span>
-                  </div>
-                  <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
+              <div ondragover="onDragOverDropZone(event, 'feature')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropFeatureColumn(event, '${col.id}')"
+                class="flex flex-col min-w-0 h-full rounded-2xl transition">
+                <section class="work-col work-col-${col.id} flex flex-col min-w-0 space-y-3 rounded-2xl transition">
+                  <!-- Clean Minimal Column Header -->
+                  <button type="button" onclick="toggleColumnCollapse('work_${col.id}')"
+                    class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                      <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
+                        ${features.length}
+                      </span>
+                    </div>
+                    <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
 
-                <!-- Feature Cards -->
-                ${!isColCollapsed ? `
-                  <div class="space-y-3">
-                    ${features.length === 0 ? emptyHtml : features.map(feat => renderFeatureCard(feat)).join('')}
+                  <!-- Feature Cards -->
+                  ${!isColCollapsed ? `
+                    <div class="space-y-3">
+                      ${features.length === 0 ? emptyHtml : features.map(feat => renderFeatureCard(feat)).join('')}
 
-                    ${(col.id === 'test_done' && features.length === 0) ? '' : `
-                      <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="add-feat-btn w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
-                        ${esc(t('addFeatureInto'))} "${esc(col.short)}"
-                      </button>
-                    `}
-                  </div>
-                ` : ''}
-              </section>
+                      ${(col.id === 'test_done' && features.length === 0) ? '' : `
+                        <button type="button" onclick="openFeatureModal(null, '${col.id}')" class="add-feat-btn w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
+                          ${esc(t('addFeatureInto'))} "${esc(col.short)}"
+                        </button>
+                      `}
+                    </div>
+                  ` : ''}
+                </section>
+              </div>
             `;
           }).join('')}
         </div>
@@ -1440,39 +1442,41 @@
     // =========================================================================
     function renderInternalBoard(proj) {
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           ${getTaskStatuses().map(col => {
             const tasks = (proj.tasks || []).filter(t => t.status === col.id && taskMatches(t));
             const isColCollapsed = !!(state.collapsedColumns && state.collapsedColumns[`internal_${col.id}`]);
             const pillBgVar = col.id === 'done' ? '--done-bg' : col.id === 'in_progress' ? '--tint' : '--raised';
             return `
-              <section ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
-                class="internal-col internal-col-${col.id} flex flex-col min-w-0 space-y-3 rounded-2xl transition">
-                <button type="button" onclick="toggleColumnCollapse('internal_${col.id}')"
-                  class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
-                    <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
-                    <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
-                      ${tasks.length}
-                    </span>
-                  </div>
-                  <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                ${!isColCollapsed ? `
-                  <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3 space-y-2.5">
-                    ${tasks.length === 0 ? `
-                      <div class="text-xs text-[var(--muted)] text-center py-6 border border-dashed border-[var(--border)] rounded-xl">
-                        ${esc(t('dropTaskHint'))}
-                      </div>
-                    ` : tasks.map(t => renderTaskCard(t, null)).join('')}
+              <div ondragover="onDragOverDropZone(event, 'task')" ondragleave="onDragLeaveDropZone(event)" ondrop="onDropTaskColumn(event, '${col.id}')"
+                class="flex flex-col min-w-0 h-full rounded-2xl transition">
+                <section class="internal-col internal-col-${col.id} flex flex-col min-w-0 space-y-3 rounded-2xl transition">
+                  <button type="button" onclick="toggleColumnCollapse('internal_${col.id}')"
+                    class="w-full text-left px-1 py-1 flex items-center justify-between gap-2 group">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${col.colorVar});"></span>
+                      <h2 class="text-sm font-bold text-[var(--text)] truncate group-hover:text-[var(--accent)] transition">${esc(col.label)}</h2>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full tabular-nums shrink-0" style="background: var(${pillBgVar}); color: var(${col.colorVar});">
+                        ${tasks.length}
+                      </span>
+                    </div>
+                    <svg class="w-4 h-4 text-[var(--muted)] shrink-0 transition-transform ${isColCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  ${!isColCollapsed ? `
+                    <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3 space-y-2.5">
+                      ${tasks.length === 0 ? `
+                        <div class="text-xs text-[var(--muted)] text-center py-6 border border-dashed border-[var(--border)] rounded-xl">
+                          ${esc(t('dropTaskHint'))}
+                        </div>
+                      ` : tasks.map(t => renderTaskCard(t, null)).join('')}
 
-                    <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
-                      ${esc(t('addTaskInto'))} "${esc(col.label)}"
-                    </button>
-                  </div>
-                ` : ''}
-              </section>
+                      <button type="button" onclick="openTaskModal(null, null, '${col.id}')" class="w-full py-2 text-xs font-semibold rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] transition">
+                        ${esc(t('addTaskInto'))} "${esc(col.label)}"
+                      </button>
+                    </div>
+                  ` : ''}
+                </section>
+              </div>
             `;
           }).join('')}
         </div>

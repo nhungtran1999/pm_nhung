@@ -698,9 +698,9 @@
 
     function getTaskStatuses() {
       return [
-        { id: 'todo', label: t('todo'), colorVar: '--muted-foreground' },
-        { id: 'in_progress', label: t('inProgress'), colorVar: '--primary' },
-        { id: 'done', label: t('done'), colorVar: '--success' }
+        { id: 'todo', label: t('todo'), colorVar: '--muted-foreground', bgVar: '--raised' },
+        { id: 'in_progress', label: t('inProgress'), colorVar: '--primary', bgVar: '--tint' },
+        { id: 'done', label: t('done'), colorVar: '--success', bgVar: '--done-bg' }
       ];
     }
 
@@ -1612,8 +1612,8 @@
               </div>
               <div class="relative flex-1 min-h-[48px] flex items-center" style="min-width: ${totalWidth}px;">
                 ${(feat.startDate || feat.endDate) ? `
-                  <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar});"
-                    class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer shadow-xs truncate hover:opacity-90">
+                  <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar}); border-color: var(${stMeta.colorVar});"
+                    class="absolute h-5 rounded-full border px-2 flex items-center text-[11px] font-semibold text-white cursor-pointer truncate hover:opacity-90">
                     ${esc(feat.name)}
                   </div>
                 ` : ''}
@@ -1650,9 +1650,9 @@
                     </div>
                   </div>
                 </div>
-                <div class="relative flex-1 min-h-[40px] flex items-center" style="min-width: ${totalWidth}px;">
-                  <div onclick="openTaskModal('${task.id}', '${feat.id}')" style="${getBarStyle(task.startDate, task.endDate)} border-color: var(${tMeta.colorVar});"
-                    class="task-title absolute h-6 rounded border-2 bg-[var(--content)] px-2 flex items-center text-xs font-medium text-[var(--foreground)] cursor-pointer truncate hover:border-[var(--primary)]">
+                <div class="relative flex-1 min-h-[34px] flex items-center" style="min-width: ${totalWidth}px;">
+                  <div onclick="openTaskModal('${task.id}', '${feat.id}')" style="${getBarStyle(task.startDate, task.endDate)} background: var(${tMeta.bgVar || '--raised'}); border-color: var(${tMeta.bgVar || '--raised'}); color: var(${tMeta.colorVar});"
+                    class="task-title absolute h-[18px] rounded-full border px-2 flex items-center text-[11px] font-medium cursor-pointer truncate hover:opacity-85">
                     ${esc(task.title)}
                   </div>
                 </div>
@@ -1712,9 +1712,9 @@
                   </div>
                 </div>
               </div>
-              <div class="relative flex-1 min-h-[46px] flex items-center" style="min-width: ${totalWidth}px;">
-                <div onclick="openTaskModal('${task.id}', '')" style="${getBarStyle(task.startDate, task.endDate)} background: var(${tMeta.colorVar});"
-                  class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer truncate hover:opacity-90">
+              <div class="relative flex-1 min-h-[38px] flex items-center" style="min-width: ${totalWidth}px;">
+                <div onclick="openTaskModal('${task.id}', '')" style="${getBarStyle(task.startDate, task.endDate)} background: var(${tMeta.colorVar}); border-color: var(${tMeta.colorVar});"
+                  class="absolute h-5 rounded-full border px-2 flex items-center text-[11px] font-semibold text-white cursor-pointer truncate hover:opacity-90">
                   ${esc(task.title)}
                 </div>
               </div>

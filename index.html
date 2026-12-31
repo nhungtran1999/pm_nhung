@@ -1176,19 +1176,44 @@
         const done = proj.features.filter(f => f.status === 'test_done').length;
         const released = proj.features.filter(f => f.status === 'released').length;
         const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
-        statsEl.innerHTML = `
-          <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
-          <span>•</span>
-          <span class="text-[var(--warning)] font-medium">${waiting} ${esc(t('waitingShortStat'))}</span>
-          <span>•</span>
-          <span class="text-[var(--primary)] font-medium">${testing} ${esc(t('testingStat'))}</span>
-          <span>•</span>
-          <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
-          <span>•</span>
-          <span style="color: var(--rel);" class="font-medium">${released} ${esc(t('releasedStat'))}</span>
-          <span>•</span>
-          <span>${totalTasks} Tasks</span>
-        `;
+        if (state.viewMode === 'timeline') {
+          const hidden = state.timelineHiddenStatuses || {};
+          const anyHidden = ['waiting_test', 'testing', 'test_done', 'released'].some(k => hidden[k]);
+          const statBtn = (statusKey, label, extraCls = '', styleAttr = '') => {
+            const isHidden = statusKey === 'all' ? false : !!hidden[statusKey];
+            return `<button type="button" onclick="toggleTimelineStatus('${statusKey}')"
+              title="${esc(isHidden ? 'Hiện lại ở Timeline' : 'Ẩn/hiện ở Timeline')}"
+              class="font-medium transition cursor-pointer hover:underline ${extraCls} ${isHidden ? 'line-through opacity-40' : ''} ${statusKey === 'all' && anyHidden ? 'underline text-[var(--accent)]' : ''}"
+              ${styleAttr ? `style="${styleAttr}"` : ''}>${label}</button>`;
+          };
+          statsEl.innerHTML = `
+            ${statBtn('all', `${totalFeat} Features`, 'text-[var(--foreground)]')}
+            <span>•</span>
+            ${statBtn('waiting_test', `${waiting} ${esc(t('waitingShortStat'))}`, 'text-[var(--warning)]')}
+            <span>•</span>
+            ${statBtn('testing', `${testing} ${esc(t('testingStat'))}`, 'text-[var(--primary)]')}
+            <span>•</span>
+            ${statBtn('test_done', `${done} ${esc(t('testDoneStat'))}`, 'text-[var(--success)]')}
+            <span>•</span>
+            ${statBtn('released', `${released} ${esc(t('releasedStat'))}`, '', 'color: var(--rel);')}
+            <span>•</span>
+            <span>${totalTasks} Tasks</span>
+          `;
+        } else {
+          statsEl.innerHTML = `
+            <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
+            <span>•</span>
+            <span class="text-[var(--warning)] font-medium">${waiting} ${esc(t('waitingShortStat'))}</span>
+            <span>•</span>
+            <span class="text-[var(--primary)] font-medium">${testing} ${esc(t('testingStat'))}</span>
+            <span>•</span>
+            <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
+            <span>•</span>
+            <span style="color: var(--rel);" class="font-medium">${released} ${esc(t('releasedStat'))}</span>
+            <span>•</span>
+            <span>${totalTasks} Tasks</span>
+          `;
+        }
       } else {
         const totalTasks = proj.tasks.length;
         const doneTasks = proj.tasks.filter(t => t.status === 'done').length;
@@ -1548,8 +1573,9 @@
       let rowsHtml = '';
 
       if (proj.type === 'work') {
+        const hiddenMap = state.timelineHiddenStatuses || {};
         const visibleFeatures = proj.features.filter(f =>
-          !state.searchQuery.trim() || matchesSearch(f.name) || matchesSearch(f.description) || (f.tasks || []).some(taskMatches)
+          !hiddenMap[f.status] && (!state.searchQuery.trim() || matchesSearch(f.name) || matchesSearch(f.description) || (f.tasks || []).some(taskMatches))
         );
 
         rowsHtml = visibleFeatures.map(feat => {
@@ -1777,6 +1803,23 @@
         </div>
       `;
     }
+
+    window.toggleTimelineStatus = function(statusKey) {
+      state.timelineHiddenStatuses = state.timelineHiddenStatuses || {};
+      const keys = ['waiting_test', 'testing', 'test_done', 'released'];
+      if (statusKey === 'all') {
+        const anyHidden = keys.some(k => state.timelineHiddenStatuses[k]);
+        if (anyHidden) {
+          state.timelineHiddenStatuses = {};
+        } else {
+          keys.forEach(k => { state.timelineHiddenStatuses[k] = true; });
+        }
+      } else {
+        state.timelineHiddenStatuses[statusKey] = !state.timelineHiddenStatuses[statusKey];
+      }
+      saveState();
+      render();
+    };
 
     // =========================================================================
     // LIST VIEW (FLATTENED: SUBTASKS, TASKS, FEATURES)

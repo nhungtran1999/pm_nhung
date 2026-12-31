@@ -465,7 +465,9 @@
         endDateRequired: 'Vui lòng nhập End Date trước khi xác nhận.',
         confirmBtn: 'Xác nhận',
         emptyTestDoneTitle: 'Tuyệt vời! Chưa có mục nào',
-        emptyTestDoneSub: 'Tất cả test đã hoàn tất.'
+        emptyTestDoneSub: 'Tất cả test đã hoàn tất.',
+        editedShort: 'Sửa:',
+        lastEdited: 'Chỉnh sửa lần cuối'
       },
       en: {
         appTitle: 'Project Manager',
@@ -569,7 +571,9 @@
         endDateRequired: 'Please enter an End Date before confirming.',
         confirmBtn: 'Confirm',
         emptyTestDoneTitle: 'Great! No items here',
-        emptyTestDoneSub: 'All tests are completed.'
+        emptyTestDoneSub: 'All tests are completed.',
+        editedShort: 'Edited:',
+        lastEdited: 'Last edited'
       },
       zh: {
         appTitle: '项目管理',
@@ -673,7 +677,9 @@
         endDateRequired: '请先输入结束日期再确认。',
         confirmBtn: '确认',
         emptyTestDoneTitle: '太棒了！暂无项目',
-        emptyTestDoneSub: '所有测试均已完成。'
+        emptyTestDoneSub: '所有测试均已完成。',
+        editedShort: '编辑:',
+        lastEdited: '最后编辑'
       }
     };
 
@@ -946,6 +952,21 @@
       const parts = iso.split('-');
       if (parts.length !== 3) return iso;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function touchFeature(feat) {
+      if (feat) feat.updatedAt = new Date().toISOString();
+    }
+
+    function formatUpdatedAt(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm} ${hh}:${min}`;
     }
 
     function addDaysIso(iso, days = 1) {
@@ -1415,6 +1436,7 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-[var(--muted)] tabular-nums">
                   ${(feat.startDate || feat.endDate) ? `<span class="whitespace-nowrap">${formatDateShort(feat.startDate)} – ${formatDateShort(feat.endDate)}</span><span>·</span>` : ''}
                   <span class="whitespace-nowrap font-semibold text-[var(--text)]">${doneTasks}/${totalTasks} tasks</span>
+                  ${feat.updatedAt ? `<span>·</span><span class="whitespace-nowrap" title="${esc(t('lastEdited') + ': ' + new Date(feat.updatedAt).toLocaleString())}">${esc(t('editedShort'))} ${esc(formatUpdatedAt(feat.updatedAt))}</span>` : ''}
                 </div>
               </div>
             </button>
@@ -2231,9 +2253,10 @@
 
     window.setTaskStatus = function(taskId, featureId, newStatus) {
       const proj = getActiveProject();
-      const { task } = findTaskContext(proj, taskId, featureId);
+      const { feat, task } = findTaskContext(proj, taskId, featureId);
       if (task) {
         task.status = newStatus;
+        touchFeature(feat);
         saveState();
         render();
       }
@@ -2247,6 +2270,7 @@
         if (feat.status === 'testing') return;
         if (feat.status === 'test_done' || feat.status === 'released') {
           feat.status = 'testing';
+          touchFeature(feat);
           saveState();
           render();
           return;
@@ -2256,6 +2280,13 @@
       }
       if (newStatus === 'test_done') {
         if (feat.status === 'test_done') return;
+        if (feat.status === 'released' && feat.endDate) {
+          feat.status = 'test_done';
+          touchFeature(feat);
+          saveState();
+          render();
+          return;
+        }
         openFeatureStatusDateModal(featId, 'test_done', '');
         return;
       }
@@ -2265,16 +2296,18 @@
         return;
       }
       feat.status = newStatus;
+      touchFeature(feat);
       saveState();
       render();
     };
 
     window.toggleSubtaskDone = function(taskId, featureId, subId) {
       const proj = getActiveProject();
-      const { task } = findTaskContext(proj, taskId, featureId);
+      const { feat, task } = findTaskContext(proj, taskId, featureId);
       const sub = task?.subtasks?.find(s => s.id === subId);
       if (sub) {
         sub.done = !sub.done;
+        touchFeature(feat);
         saveState();
         render();
       }
@@ -2282,9 +2315,10 @@
 
     window.deleteSubtask = function(taskId, featureId, subId) {
       const proj = getActiveProject();
-      const { task } = findTaskContext(proj, taskId, featureId);
+      const { feat, task } = findTaskContext(proj, taskId, featureId);
       if (task && task.subtasks) {
         task.subtasks = task.subtasks.filter(s => s.id !== subId);
+        touchFeature(feat);
         saveState();
         render();
       }
@@ -2335,6 +2369,8 @@
           const nextTitle = input.value.trim();
           if (nextTitle && nextTitle !== sub.title) {
             sub.title = nextTitle;
+            const { feat } = findTaskContext(proj, taskId, featureId);
+            touchFeature(feat);
             saveState();
           }
         }
@@ -2355,7 +2391,7 @@
 
     window.promptEditSubtask = function(taskId, featureId, subId) {
       const proj = getActiveProject();
-      const { task } = findTaskContext(proj, taskId, featureId);
+      const { feat, task } = findTaskContext(proj, taskId, featureId);
       const sub = task?.subtasks?.find(s => s.id === subId);
       if (!sub) return;
       openModal(`
@@ -2379,6 +2415,7 @@
         const title = inp.value.trim();
         if (!title) return;
         sub.title = title;
+        touchFeature(feat);
         saveState();
         closeModal();
         render();
@@ -2405,12 +2442,13 @@
         const title = document.getElementById('subTitleInput').value.trim();
         if (!title) return;
         const proj = getActiveProject();
-        const { task } = findTaskContext(proj, taskId, featureId);
+        const { feat, task } = findTaskContext(proj, taskId, featureId);
         if (task) {
           task.subtasks = task.subtasks || [];
           task.subtasks.push({ id: uid('sub'), title, done: false });
           state.expandedTasks[taskId] = true;
           state.expandedSubtasks[taskId] = true;
+          touchFeature(feat);
           saveState();
           closeModal();
           render();
@@ -2422,7 +2460,10 @@
       const proj = getActiveProject();
       if (proj.type === 'work') {
         const feat = proj.features.find(f => f.id === featureId);
-        if (feat) feat.tasks = (feat.tasks || []).filter(t => t.id !== taskId);
+        if (feat) {
+          feat.tasks = (feat.tasks || []).filter(t => t.id !== taskId);
+          touchFeature(feat);
+        }
       } else {
         proj.tasks = (proj.tasks || []).filter(t => t.id !== taskId);
       }
@@ -2514,6 +2555,7 @@
         if (prevStatus === 'testing' && targetStatus === 'test_done') {
           markFeatureChildrenDone(feat);
         }
+        touchFeature(feat);
         saveState();
         closeModal();
         render();
@@ -2652,7 +2694,8 @@
           featStartEl.focus();
           return;
         }
-        if (status === 'test_done' && !endDate) {
+        const requireEnd = status === 'test_done' && !(feat && feat.status === 'released' && feat.endDate);
+        if (requireEnd && !endDate) {
           featEndEl.focus();
           return;
         }
@@ -2667,9 +2710,10 @@
           if (prevStatus === 'testing' && status === 'test_done') {
             markFeatureChildrenDone(feat);
           }
+          touchFeature(feat);
         } else {
           const newId = uid('feat');
-          proj.features.push({ id: newId, name, status, releaseDate, startDate, endDate, description, tasks: [] });
+          proj.features.push({ id: newId, name, status, releaseDate, startDate, endDate, description, updatedAt: new Date().toISOString(), tasks: [] });
           state.expandedFeatures[newId] = true;
         }
         saveState();
@@ -2771,6 +2815,7 @@
             if (ctx.feat && ctx.feat.id !== targetFeatId) {
               ctx.feat.tasks = ctx.feat.tasks.filter(t => t.id !== task.id);
               targetFeat.tasks.push(task);
+              touchFeature(ctx.feat);
             }
             Object.assign(task, { title, startDate, endDate, status, note });
           } else {
@@ -2780,6 +2825,7 @@
             state.expandedFeatures[targetFeatId] = true;
             state.expandedTasks[newTaskId] = true;
           }
+          touchFeature(targetFeat);
         } else {
           if (task) {
             Object.assign(task, { title, startDate, endDate, status, note });
@@ -3105,6 +3151,12 @@ function doPost(e) {
       (data.projects || []).forEach(p => {
         projMap[p.id] = { id: String(p.id), name: String(p.name), type: p.type === 'internal' ? 'internal' : 'work', features: [], tasks: [] };
       });
+      const existingFeatUpdatedMap = {};
+      (state.projects || []).forEach(p => {
+        (p.features || []).forEach(f => {
+          if (f.updatedAt) existingFeatUpdatedMap[String(f.id)] = f.updatedAt;
+        });
+      });
       const featMap = {};
       (data.features || []).forEach(f => {
         const status = normalizeFeatureStatus(f.status);
@@ -3114,7 +3166,9 @@ function doPost(e) {
           id: String(f.id), name: String(f.name), status,
           releaseDate: rawRel ? String(rawRel).slice(0, 10) : '',
           startDate: String(f.startDate || '').slice(0, 10),
-          endDate: String(f.endDate || '').slice(0, 10), description: f.description || '', tasks: []
+          endDate: String(f.endDate || '').slice(0, 10), description: f.description || '',
+          updatedAt: f.updatedAt || existingFeatUpdatedMap[String(f.id)] || '',
+          tasks: []
         };
         featMap[feat.id] = feat;
         if (projMap[f.projectId]) projMap[f.projectId].features.push(feat);

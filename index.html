@@ -1591,7 +1591,10 @@
               <span class="text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0 w-3.5 text-center">${isExpanded ? '▾' : '▸'}</span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-[var(--primary)] truncate group-hover:underline feat-title">${esc(feat.name)}</div>
-                <div class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums">${doneTasks}/${tasks.length} Task</div>
+                <div class="flex items-center gap-1.5 text-xs font-medium">
+                  <span style="color: var(${stMeta.colorVar});">${esc(statusWithRel)}</span>
+                  <span class="text-[var(--muted-foreground)] tabular-nums">• ${doneTasks}/${tasks.length} Task</span>
+                </div>
               </div>
             </button>
           ` : `
@@ -1599,18 +1602,8 @@
               <span class="w-3.5 shrink-0"></span>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-[var(--primary)] truncate feat-title">${esc(feat.name)}</div>
+                <div class="text-xs font-medium" style="color: var(${stMeta.colorVar});">${esc(statusWithRel)}</div>
               </div>
-            </div>
-          `;
-
-          const featStatusCol = `
-            <div class="w-32 sm:w-36 shrink-0 px-2 py-2 border-r border-[var(--border)] flex flex-col justify-center gap-1">
-              <select onchange="setFeatureStatus('${feat.id}', this.value)"
-                class="w-full text-xs font-semibold rounded-md px-1.5 py-1 border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"
-                style="background: var(${stMeta.bgVar}); color: var(${stMeta.colorVar});">
-                ${getFeatureStatuses().map(s => `<option value="${s.id}" ${feat.status === s.id ? 'selected' : ''}>${esc(s.short)}</option>`).join('')}
-              </select>
-              ${feat.status === 'released' && feat.releaseDate ? `<span class="text-[11px] font-medium tabular-nums truncate" style="color: var(--rel);">${esc(formatDateFull(feat.releaseDate))}</span>` : ''}
             </div>
           `;
 
@@ -1620,7 +1613,6 @@
                 ${featLeftContent}
                 <button type="button" onclick="openTaskModal(null, '${feat.id}')" title="Thêm task" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] shrink-0">+</button>
               </div>
-              ${featStatusCol}
               <div class="relative flex-1 min-h-[48px] flex items-center" style="min-width: ${totalWidth}px;">
                 ${(feat.startDate || feat.endDate) ? `
                   <div onclick="openFeatureModal('${feat.id}')" style="${getBarStyle(feat.startDate, feat.endDate)} background: var(${stMeta.colorVar});"
@@ -1661,13 +1653,6 @@
                     </div>
                   </div>
                 </div>
-                <div class="w-32 sm:w-36 shrink-0 px-2 py-2 border-r border-[var(--border)] flex items-center">
-                  <select onchange="setTaskStatus('${task.id}', '${feat.id}', this.value)"
-                    class="task-select-${task.status} w-full text-xs font-semibold rounded-md px-1.5 py-1 border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"
-                    style="background: var(${tMeta.bgVar}); color: var(${tMeta.colorVar});">
-                    ${getTaskStatuses().map(s => `<option value="${s.id}" ${task.status === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
-                  </select>
-                </div>
                 <div class="relative flex-1 min-h-[40px] flex items-center" style="min-width: ${totalWidth}px;">
                   <div onclick="openTaskModal('${task.id}', '${feat.id}')" style="${getBarStyle(task.startDate, task.endDate)} border-color: var(${tMeta.colorVar});"
                     class="task-title absolute h-6 rounded border-2 bg-[var(--content)] px-2 flex items-center text-xs font-medium text-[var(--foreground)] cursor-pointer truncate hover:border-[var(--primary)]">
@@ -1686,13 +1671,6 @@
                     ondblclick="startEditSubtask(this, '${task.id}', '${feat.id}', '${s.id}')"
                     onclick="handleSubtaskTap(event, this, '${task.id}', '${feat.id}', '${s.id}')"
                     class="subtask-title ${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
-                </div>
-                <div class="w-32 sm:w-36 shrink-0 px-2 py-1.5 border-r border-[var(--border)] flex items-center">
-                  <button type="button" onclick="toggleSubtaskDone('${task.id}', '${feat.id}', '${s.id}')"
-                    class="text-xs font-semibold px-2 py-0.5 rounded-md transition hover:opacity-90"
-                    style="background: var(${s.done ? '--done-bg' : '--raised'}); color: var(${s.done ? '--done' : '--muted'});">
-                    ${esc(s.done ? t('doneCol') : t('todoCol'))}
-                  </button>
                 </div>
                 <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
                   ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
@@ -1737,13 +1715,6 @@
                   </div>
                 </div>
               </div>
-              <div class="w-32 sm:w-36 shrink-0 px-2 py-2 border-r border-[var(--border)] flex items-center">
-                <select onchange="setTaskStatus('${task.id}', '', this.value)"
-                  class="task-select-${task.status} w-full text-xs font-semibold rounded-md px-1.5 py-1 border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"
-                  style="background: var(${tMeta.bgVar}); color: var(${tMeta.colorVar});">
-                  ${getTaskStatuses().map(s => `<option value="${s.id}" ${task.status === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
-                </select>
-              </div>
               <div class="relative flex-1 min-h-[46px] flex items-center" style="min-width: ${totalWidth}px;">
                 <div onclick="openTaskModal('${task.id}', '')" style="${getBarStyle(task.startDate, task.endDate)} background: var(${tMeta.colorVar});"
                   class="absolute h-7 rounded-md px-2.5 flex items-center text-xs font-semibold text-white cursor-pointer truncate hover:opacity-90">
@@ -1763,13 +1734,6 @@
                   onclick="handleSubtaskTap(event, this, '${task.id}', '', '${s.id}')"
                   class="subtask-title ${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} truncate cursor-text select-none flex-1 py-0.5 rounded hover:bg-[var(--raised)] px-1 -mx-1 transition">${esc(s.title)}</span>
               </div>
-              <div class="w-32 sm:w-36 shrink-0 px-2 py-1.5 border-r border-[var(--border)] flex items-center">
-                <button type="button" onclick="toggleSubtaskDone('${task.id}', '', '${s.id}')"
-                  class="text-xs font-semibold px-2 py-0.5 rounded-md transition hover:opacity-90"
-                  style="background: var(${s.done ? '--done-bg' : '--raised'}); color: var(${s.done ? '--done' : '--muted'});">
-                  ${esc(s.done ? t('doneCol') : t('todoCol'))}
-                </button>
-              </div>
               <div class="flex-1 px-3 py-1.5 text-xs text-[var(--muted-foreground)]" style="min-width: ${totalWidth}px;">
                 ${esc(t('tlSubtaskOf'))} "${esc(task.title)}"
               </div>
@@ -1788,9 +1752,6 @@
               <div class="flex border-b border-[var(--border)] bg-[var(--sidebar)]">
                 <div class="w-64 sm:w-80 shrink-0 px-3 py-2 border-r border-[var(--border)] text-xs font-semibold text-[var(--foreground)] flex items-center">
                   ${esc(proj.type === 'work' ? t('tlWorkCol') : t('tlInternalCol'))}
-                </div>
-                <div class="w-32 sm:w-36 shrink-0 px-2 py-2 border-r border-[var(--border)] text-xs font-semibold text-[var(--foreground)] flex items-center">
-                  ${esc(t('listColStatus'))}
                 </div>
                 <div class="flex" style="min-width: ${totalWidth}px;">
                   ${dateHeaderHtml}

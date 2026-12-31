@@ -1246,7 +1246,7 @@
           ${isExpanded ? `
             <div class="space-y-2.5">
               <!-- Note của task (không đóng khung) -->
-              ${task.note ? `<div class="text-xs text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(task.note)}</div>` : ''}
+              ${task.note ? `<div class="text-sm text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(task.note)}</div>` : ''}
 
               <!-- Nút Collapse các task con (nếu có) + Thêm task con -->
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1288,7 +1288,7 @@
             <!-- Collapsed preview: still show Note snippet & Subtask collapse pill if any -->
             ${(task.note || subs.length > 0) ? `
               <div class="flex flex-wrap items-center justify-between gap-2">
-                ${task.note ? `<div class="text-xs text-[var(--muted)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${formatNoteHtml(task.note)}</div>` : '<span></span>'}
+                ${task.note ? `<div class="text-sm text-[var(--muted)] line-clamp-2 whitespace-pre-wrap break-words flex-1 min-w-0">${formatNoteHtml(task.note)}</div>` : '<span></span>'}
                 ${subs.length > 0 ? `
                   <button type="button" onclick="toggleTaskAndSubtasks('${task.id}')" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg shrink-0 transition hover:opacity-90"
                     style="background: var(${doneSubs === subs.length ? '--done-bg' : '--wait-bg'}); color: var(${doneSubs === subs.length ? '--done' : '--wait'});">
@@ -1423,7 +1423,7 @@
           <!-- Expanded Feature Body: Description & Nested Tasks -->
           ${isExpanded ? `
             <div class="space-y-2.5">
-              ${feat.description ? `<div class="text-xs text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(feat.description)}</div>` : ''}
+              ${feat.description ? `<div class="text-sm text-[var(--muted)] whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(feat.description)}</div>` : ''}
 
               <!-- Tasks inside Feature -->
               <div class="space-y-2">
@@ -2004,10 +2004,10 @@
                   let noteCellHtml = '<span class="italic">—</span>';
                   if (it.note) {
                     if (it.isNoteExpanded) {
-                      noteCellHtml = `<div class="whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(it.note)}</div>`;
+                      noteCellHtml = `<div class="text-sm whitespace-pre-wrap break-words leading-relaxed">${formatNoteHtml(it.note)}</div>`;
                     } else {
                       const compactNote = it.note.replace(/\s+/g, ' ').trim();
-                      noteCellHtml = `<button type="button" onclick="${toggleAction}" class="text-left w-full line-clamp-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">${esc(compactNote)}</button>`;
+                      noteCellHtml = `<button type="button" onclick="${toggleAction}" class="text-left w-full text-sm line-clamp-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">${esc(compactNote)}</button>`;
                     }
                   }
 

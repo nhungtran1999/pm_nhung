@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pm-nhung-offline-v35';
+const CACHE_NAME = 'pm-nhung-offline-v36';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

@@ -1178,7 +1178,7 @@
         const done = proj.features.filter(f => f.status === 'test_done').length;
         const released = proj.features.filter(f => f.status === 'released').length;
         const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
-        const hidden = state.timelineHiddenStatuses || {};
+        const hidden = getHiddenStatusesMap(state.viewMode);
         const anyHidden = ['waiting_test', 'testing', 'test_done', 'released'].some(k => hidden[k]);
         const statBtn = (statusKey, label, extraCls = '', styleAttr = '') => {
           const isHidden = statusKey === 'all' ? false : !!hidden[statusKey];
@@ -1317,7 +1317,7 @@
     // WORK MODE: BOARD VIEW
     // =========================================================================
     function renderWorkBoard(proj) {
-      const hiddenMap = state.timelineHiddenStatuses || {};
+      const hiddenMap = getHiddenStatusesMap('board');
       const visibleCols = getFeatureStatuses().filter(col => !hiddenMap[col.id]);
       if (visibleCols.length === 0) {
         return `
@@ -1570,7 +1570,7 @@
       let rowsHtml = '';
 
       if (proj.type === 'work') {
-        const hiddenMap = state.timelineHiddenStatuses || {};
+        const hiddenMap = getHiddenStatusesMap('timeline');
         const visibleFeatures = proj.features.filter(f =>
           !hiddenMap[f.status] && (!state.searchQuery.trim() || matchesSearch(f.name) || matchesSearch(f.description) || (f.tasks || []).some(taskMatches))
         );
@@ -1762,18 +1762,32 @@
       `;
     }
 
+    function getHiddenStatusesMap(viewMode = state.viewMode) {
+      if (!state.hiddenStatusesByView) {
+        state.hiddenStatusesByView = {
+          board: {},
+          timeline: state.timelineHiddenStatuses ? { ...state.timelineHiddenStatuses } : {},
+          list: {}
+        };
+      }
+      if (!state.hiddenStatusesByView[viewMode]) {
+        state.hiddenStatusesByView[viewMode] = {};
+      }
+      return state.hiddenStatusesByView[viewMode];
+    }
+
     window.toggleTimelineStatus = function(statusKey) {
-      state.timelineHiddenStatuses = state.timelineHiddenStatuses || {};
+      const map = getHiddenStatusesMap(state.viewMode);
       const keys = ['waiting_test', 'testing', 'test_done', 'released'];
       if (statusKey === 'all') {
-        const anyHidden = keys.some(k => state.timelineHiddenStatuses[k]);
+        const anyHidden = keys.some(k => map[k]);
         if (anyHidden) {
-          state.timelineHiddenStatuses = {};
+          state.hiddenStatusesByView[state.viewMode] = {};
         } else {
-          keys.forEach(k => { state.timelineHiddenStatuses[k] = true; });
+          keys.forEach(k => { map[k] = true; });
         }
       } else {
-        state.timelineHiddenStatuses[statusKey] = !state.timelineHiddenStatuses[statusKey];
+        map[statusKey] = !map[statusKey];
       }
       saveState();
       render();
@@ -1860,7 +1874,7 @@
       };
 
       if (proj.type === 'work') {
-        const hiddenMap = state.timelineHiddenStatuses || {};
+        const hiddenMap = getHiddenStatusesMap('list');
         (proj.features || []).forEach(f => {
           if (hiddenMap[f.status]) return;
           const tasksInFeat = f.tasks || [];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -678,7 +678,7 @@
     };
 
     function t(key) {
-      const lang = state.lang || 'vi';
+      const lang = state.lang || 'en';
       return (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
     }
 
@@ -712,6 +712,8 @@
       return {
         activeProjectId: 'proj_work_1',
         viewMode: 'board', // 'board' | 'timeline'
+        lang: 'en',
+        theme: 'light',
         searchQuery: '',
         expandedFeatures: { feat_1: true, feat_2: true, feat_3: false },
         expandedTasks: { task_1: true, task_4: true, int_task_1: true },
@@ -1113,7 +1115,7 @@
     function renderChrome() {
       const proj = getActiveProject();
       const langSelect = document.getElementById('langSelect');
-      if (langSelect) langSelect.value = state.lang || 'vi';
+      if (langSelect) langSelect.value = state.lang || 'en';
 
       const appTitle = document.getElementById('appTitle');
       if (appTitle) appTitle.textContent = t('appTitle');
@@ -1176,44 +1178,28 @@
         const done = proj.features.filter(f => f.status === 'test_done').length;
         const released = proj.features.filter(f => f.status === 'released').length;
         const totalTasks = proj.features.reduce((acc, f) => acc + (f.tasks ? f.tasks.length : 0), 0);
-        if (state.viewMode === 'timeline') {
-          const hidden = state.timelineHiddenStatuses || {};
-          const anyHidden = ['waiting_test', 'testing', 'test_done', 'released'].some(k => hidden[k]);
-          const statBtn = (statusKey, label, extraCls = '', styleAttr = '') => {
-            const isHidden = statusKey === 'all' ? false : !!hidden[statusKey];
-            return `<button type="button" onclick="toggleTimelineStatus('${statusKey}')"
-              title="${esc(isHidden ? 'Hiện lại ở Timeline' : 'Ẩn/hiện ở Timeline')}"
-              class="font-medium transition cursor-pointer hover:underline ${extraCls} ${isHidden ? 'line-through opacity-40' : ''} ${statusKey === 'all' && anyHidden ? 'underline text-[var(--accent)]' : ''}"
-              ${styleAttr ? `style="${styleAttr}"` : ''}>${label}</button>`;
-          };
-          statsEl.innerHTML = `
-            ${statBtn('all', `${totalFeat} Features`, 'text-[var(--foreground)]')}
-            <span>•</span>
-            ${statBtn('waiting_test', `${waiting} ${esc(t('waitingShortStat'))}`, 'text-[var(--warning)]')}
-            <span>•</span>
-            ${statBtn('testing', `${testing} ${esc(t('testingStat'))}`, 'text-[var(--primary)]')}
-            <span>•</span>
-            ${statBtn('test_done', `${done} ${esc(t('testDoneStat'))}`, 'text-[var(--success)]')}
-            <span>•</span>
-            ${statBtn('released', `${released} ${esc(t('releasedStat'))}`, '', 'color: var(--rel);')}
-            <span>•</span>
-            <span>${totalTasks} Tasks</span>
-          `;
-        } else {
-          statsEl.innerHTML = `
-            <span class="font-medium text-[var(--foreground)]">${totalFeat} Features</span>
-            <span>•</span>
-            <span class="text-[var(--warning)] font-medium">${waiting} ${esc(t('waitingShortStat'))}</span>
-            <span>•</span>
-            <span class="text-[var(--primary)] font-medium">${testing} ${esc(t('testingStat'))}</span>
-            <span>•</span>
-            <span class="text-[var(--success)] font-medium">${done} ${esc(t('testDoneStat'))}</span>
-            <span>•</span>
-            <span style="color: var(--rel);" class="font-medium">${released} ${esc(t('releasedStat'))}</span>
-            <span>•</span>
-            <span>${totalTasks} Tasks</span>
-          `;
-        }
+        const hidden = state.timelineHiddenStatuses || {};
+        const anyHidden = ['waiting_test', 'testing', 'test_done', 'released'].some(k => hidden[k]);
+        const statBtn = (statusKey, label, extraCls = '', styleAttr = '') => {
+          const isHidden = statusKey === 'all' ? false : !!hidden[statusKey];
+          return `<button type="button" onclick="toggleTimelineStatus('${statusKey}')"
+            title="${esc(isHidden ? 'Show' : 'Hide / Show')}"
+            class="font-medium transition cursor-pointer hover:underline ${extraCls} ${isHidden ? 'line-through opacity-40' : ''} ${statusKey === 'all' && anyHidden ? 'underline text-[var(--accent)]' : ''}"
+            ${styleAttr ? `style="${styleAttr}"` : ''}>${label}</button>`;
+        };
+        statsEl.innerHTML = `
+          ${statBtn('all', `${totalFeat} Features`, 'text-[var(--foreground)]')}
+          <span>•</span>
+          ${statBtn('waiting_test', `${waiting} ${esc(t('waitingShortStat'))}`, 'text-[var(--warning)]')}
+          <span>•</span>
+          ${statBtn('testing', `${testing} ${esc(t('testingStat'))}`, 'text-[var(--primary)]')}
+          <span>•</span>
+          ${statBtn('test_done', `${done} ${esc(t('testDoneStat'))}`, 'text-[var(--success)]')}
+          <span>•</span>
+          ${statBtn('released', `${released} ${esc(t('releasedStat'))}`, '', 'color: var(--rel);')}
+          <span>•</span>
+          <span>${totalTasks} Tasks</span>
+        `;
       } else {
         const totalTasks = proj.tasks.length;
         const doneTasks = proj.tasks.filter(t => t.status === 'done').length;
@@ -1331,9 +1317,20 @@
     // WORK MODE: BOARD VIEW
     // =========================================================================
     function renderWorkBoard(proj) {
+      const hiddenMap = state.timelineHiddenStatuses || {};
+      const visibleCols = getFeatureStatuses().filter(col => !hiddenMap[col.id]);
+      if (visibleCols.length === 0) {
+        return `
+          <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-10 text-center text-sm text-[var(--muted)]">
+            <button type="button" onclick="toggleTimelineStatus('all')" class="px-4 py-2 rounded-xl bg-[var(--tint)] text-[var(--accent)] font-semibold hover:opacity-90 transition">
+              Show all statuses
+            </button>
+          </div>
+        `;
+      }
       return `
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
-          ${getFeatureStatuses().map(col => {
+          ${visibleCols.map(col => {
             const features = proj.features.filter(f => {
               if (f.status !== col.id) return false;
               if (!state.searchQuery.trim()) return true;
@@ -1863,7 +1860,9 @@
       };
 
       if (proj.type === 'work') {
+        const hiddenMap = state.timelineHiddenStatuses || {};
         (proj.features || []).forEach(f => {
+          if (hiddenMap[f.status]) return;
           const tasksInFeat = f.tasks || [];
           const doneTasks = tasksInFeat.filter(tk => tk.status === 'done').length;
           const noteText = f.description || '';
@@ -2110,7 +2109,7 @@
     // =========================================================================
     function applyTheme() {
       const validThemes = ['dark', 'light', 'started', 'everforest'];
-      const theme = validThemes.includes(state.theme) ? state.theme : 'dark';
+      const theme = validThemes.includes(state.theme) ? state.theme : 'light';
       if (state.theme !== theme) state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       const sel = document.getElementById('themeSelect');
